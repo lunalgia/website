@@ -19,7 +19,7 @@ headings:
 elsewhere:
   - label: 'github'
     href: 'https://github.com/lunalgia'
-  - label: 'bluseky'
+  - label: 'bluesky'
     href: 'https://bsky.app/profile/lunalgia.me'
   - label: 'email'
     href: 'mailto:lilian@lunalgia.me'
