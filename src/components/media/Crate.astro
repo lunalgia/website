@@ -1,24 +1,21 @@
 ---
 /**
- * The records, one at a time, as one giant record printed in the site's ink and
- * cut off by the edge of the page: the art for its label, a band of grooves for
- * each track, the details beside it. It turns slowly. Going to the next rolls
- * this one down off the page and the next one in from above; click the record,
- * or use the arrows, the keys or a sideways swipe. Only the first is in the page;
- * the rest are pressed from .cr__data as you come to them, so their art stays
- * unloaded until you are near.
+ * Record carousel: one record at a time, drawn in the site's ink and cropped by
+ * the page edge: album art as the label, a band of grooves per track, details
+ * beside it. It rotates slowly. Next/previous rolls the current record down and
+ * the next in from above; click the record, use the arrows, the keys or a
+ * sideways swipe. Only the first is in the HTML; the rest are built from
+ * .cr__data on demand, so their art loads lazily.
  *
- * The grooves are a pattern of fine rings, smoothed so that they stay clean circles,
- * laid twice a few pixels apart, so that the two sets beat against each other and
- * open a fan of light across the disc, as a real record's do. That is drawn once per
- * size, so it looks the same on every screen. Round them, what a pressing has: a raised rim,
- * a clear gap between tracks, the smooth run-out with the matrix number scratched
- * into it, and a ring of lettering round the art. Every line is a true circle round
- * the spindle, so nothing wobbles as it turns.
+ * Grooves: fine anti-aliased rings, drawn twice a few pixels apart so the two
+ * layers make a moiré fan of light across the disc. They're rendered once per
+ * size, so they look the same on every screen. Also drawn: a raised rim, gaps
+ * between tracks, the run-out with a matrix number, and a ring of text around
+ * the label. Every line is a true circle, so nothing wobbles as it rotates.
  *
- * The tonearm is printed too, its pivot off the page above. It belongs to the
- * stage rather than the record: it swings clear before a record leaves, comes
- * back once the next has arrived, and creeps inward over the album's real length.
+ * The tonearm (pivot above the page) belongs to the stage, not the record: it
+ * swings away before a record leaves, returns once the next arrives, and moves
+ * inward over the album's actual length.
  */
 import Entry from './Entry.astro'
 import { matrixLine, rims, runOut, trackGaps } from '@/lib/grooves'
@@ -192,7 +189,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     const n = root.querySelector('.cr__n')!
     let current = stage.querySelector<HTMLElement>('.rc')!
     if (!current) return
-    /** a clean copy to press the others from, keeping the component's scoped styles */
+    /** template to clone the others from, keeping the component's scoped styles */
     const blank = current.cloneNode(true) as HTMLElement
     const press = (i: number) => {
       const r = records[i]
@@ -206,7 +203,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       else img?.remove()
       return el
     }
-    /** this one rolls off the way you are going, and the next rolls in behind it */
+    /** roll the current record out in the direction of travel and the next one in */
     const roll = (dir: number, i: number) => {
       const old = current
       old.dataset.at = dir > 0 ? 'below' : 'above'
@@ -216,11 +213,11 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       current = press(i)
       current.dataset.at = dir > 0 ? 'above' : 'below'
       stage.append(current)
-      // let it be drawn where it starts, so that it moves
+      // force a layout at the start position so the transition runs
       current.offsetWidth
       current.dataset.at = 'on'
     }
-    /** the art either side of you, so the next one arrives with its label on */
+    /** preload the neighbouring album art */
     const nearby = new Set<number>()
     const preload = (i: number) => {
       for (const j of [i - 1, i + 1, i + 2]) {
@@ -229,7 +226,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
         new Image().src = records[j].img
       }
     }
-    /** the arm: lifted, swung to an angle over so many seconds */
+    /** tonearm: lift and swing to an angle over a duration */
     const arm = root.querySelector<HTMLElement>('.rc__arm')!
     const swing = root.querySelector<SVGGElement>('.rc__swing')!
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -246,26 +243,26 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       const cos = (top - 90 - PIVOT[1]) / REACH
       return Math.min(CLEAR, (Math.acos(Math.max(0, Math.min(1, cos))) * 180) / Math.PI)
     }
-    /** down onto the record in one movement, lowering as it comes, then riding inward for the length of the album */
+    /** lower onto the record, then move inward over the album's length */
     const play = () => {
       armTimers.forEach(clearTimeout)
       armTimers = []
       swingTo(swingFor(SIDE_START), 0.5, 'cubic-bezier(0.3, 0.7, 0.2, 1)')
       arm.classList.remove('is-lifted')
       armLater(520, () => {
-        // on the record for certain, even if a throttled tab never ran the swing, then the slow ride
+        // make sure it lands even if a throttled tab skipped the swing, then start the slow move
         swingTo(swingFor(SIDE_START), 0, '')
         swing.getBoundingClientRect()
         swingTo(swingFor(SIDE_END), records[a].minutes * 60, 'linear')
       })
     }
-    /** up and away at once, to come back as the next record lands */
+    /** lift and swing away; it returns when the next record lands */
     const clear = () => {
       armTimers.forEach(clearTimeout)
       armTimers = []
       arm.classList.add('is-lifted')
       swing.style.transition = 'rotate 0s'
-      // from wherever it has got to on its slow way in
+      // from its current position
       swing.style.rotate = getComputedStyle(swing).rotate
       swing.getBoundingClientRect()
       swingTo(clearAngle(), 0.26, 'cubic-bezier(0.4, 0, 0.9, 0.5)')
@@ -283,8 +280,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
         else clear()
       }
       preload(a)
-      // the details flip over as on the shelves: the old title tips away over the top,
-      // the new one comes up from below, and the lines under it slide in after
+      // flip the details: old title rotates out, new one in, lines below slide in after
       entries.forEach((e, j) => {
         if (j === a) {
           e.classList.remove('was-on', 'no-t')
@@ -320,8 +316,8 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     }
     addEventListener('keydown', onKey)
     document.addEventListener('astro:before-swap', () => removeEventListener('keydown', onKey), { once: true })
-    // sideways scrolling (a trackpad swipe, or shift and the wheel) goes through them;
-    // scrolling down always moves the page, so the record never traps you
+    // horizontal scroll (trackpad swipe or shift+wheel) changes records; vertical
+    // scroll always scrolls the page
     let acc = 0
     let last = 0
     stage.addEventListener(
@@ -368,7 +364,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     const snap = () => {
       const dpr = devicePixelRatio
       for (const k of ['--rc-size', '--rc-top', '--rc-left']) stage.style.removeProperty(k)
-      // the arm is measured as the record is, and never slides away
+      // size the arm in the same units as the record
       const b = armBox.getBoundingClientRect()
       const s = stage.getBoundingClientRect()
       const size = Math.round(b.width * dpr)
@@ -407,7 +403,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
         armSeen = true
         armIo.disconnect()
         if (armTimers.length) return
-        // waiting just off the page, with no long way to come
+        // start just off the page
         arm.classList.add('is-lifted')
         swingTo(clearAngle(), 0, '')
         swing.getBoundingClientRect()
@@ -420,8 +416,8 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       arm.classList.remove('is-lifted')
     } else armIo.observe(stage)
 
-    // the light follows the pointer, as if you were tilting the disc under a lamp; where there is
-    // no pointer, scrolling tilts it instead. It eases along behind, and stops when it has caught up
+    // the moiré highlight follows the pointer (or scroll position without one),
+    // easing toward it and stopping once it catches up
     const light = { x: 9, y: -4 }
     const lightTo = { ...light }
     let lightFrame = 0
@@ -433,12 +429,12 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       const dpr = devicePixelRatio
       stage.style.setProperty('--light-x', `${Math.round(light.x * dpr) / dpr}px`)
       stage.style.setProperty('--light-y', `${Math.round(light.y * dpr) / dpr}px`)
-      // the fan runs square to the way the rings are parted
+      // the fan is perpendicular to the ring offset
       stage.style.setProperty('--light-a', `${((Math.atan2(light.x, -light.y) * 180) / Math.PI + 90).toFixed(1)}deg`)
       if (Math.abs(lightTo.x - light.x) + Math.abs(lightTo.y - light.y) > 0.02) lightFrame = requestAnimationFrame(shine)
     }
     const aimLight = (dx: number, dy: number) => {
-      // never quite together, or the fan would open out to nothing
+      // keep a minimum offset, or the fan disappears
       const far = Math.max(1e-3, Math.hypot(dx, dy))
       // parted by the screen's pixels, like the rings, so the fan is the same on any screen
       const part = (5 + 7 * Math.min(1, far)) / devicePixelRatio
@@ -478,7 +474,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       { once: true },
     )
   }
-  // the site swaps pages without reloading, so set up on every arrival, not once
+  // run on every astro:page-load (client-side navigation)
   document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.cr').forEach(setup))
 </script>
 
@@ -494,17 +490,17 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     cursor: pointer;
   }
   .cr {
-    /* the column the details keep, clear of the record */
+    /* details column width */
     --side: min(30vw, 27rem);
     /* how far in the record stands, so its label clears the edge of the screen and the rail */
     --clear: 3rem;
   }
   .cr__body {
     position: relative;
-    /* the screen, under the site header, the section bar and this section's own */
+    /* viewport height minus the site header, section bar and this section's header */
     min-height: clamp(34rem, calc(100svh - 8.5rem), 58rem);
   }
-  /* out to both edges of the screen, and cut off at the rule above */
+  /* full-bleed, clipped at the rule above */
   .cr__stage {
     position: absolute;
     inset: 0 -4vw;
@@ -548,9 +544,8 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     border-radius: 50%;
     mask: radial-gradient(closest-side, transparent 52.4%, #000 52.4% 96.8%, transparent 96.8%);
   }
-  /* the same rings twice, a few pixels apart: where they fall together the page shows through and
-     where they fall between it does not, which draws a fan of bright bands across the disc, as
-     light does on the face of a CD. Moving the second set moves the light */
+  /* second ring layer, offset a few pixels: the interference makes a fan of bright
+       bands across the disc. Moving this layer moves the bands */
   .rc__grooves::before,
   .rc__grooves::after {
     content: '';
@@ -563,7 +558,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
   .rc__grooves::after {
     translate: var(--light-x, 9px) var(--light-y, -4px);
   }
-  /* the brightest of it, along the same line as the fan; it stays with the light while the record turns */
+  /* highlight along the fan's axis; stays put while the record rotates */
   .rc__sheen {
     position: absolute;
     inset: 0;
@@ -588,7 +583,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
-  /* scratched in by hand, as matrix numbers are */
+  /* matrix number */
   .rc__etch {
     fill: var(--ultramarine);
     font: italic 400 15px var(--font-display);
@@ -609,7 +604,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
   .rc__swing {
     rotate: 88deg;
   }
-  /* a line of ink filled with the page, so the grooves stop at it */
+  /* outline with a page-coloured fill, so the grooves stop at it */
   .rc__arm-edge {
     stroke: var(--ultramarine);
     stroke-width: 11;
@@ -626,7 +621,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
   .rc__head {
     fill: var(--ultramarine);
   }
-  /* its shadow, printed flat as the sleeves' were: close while it plays, further off when lifted */
+  /* tonearm shadow: closer while playing, further when lifted */
   .rc__arm-shade {
     stroke: var(--ultramarine);
     stroke-width: 9;
@@ -649,7 +644,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
-  /* it starts and leaves clear of the stage, however tall the stage is against the record */
+  /* start and end positions clear of the stage */
   .rc[data-at='above'] {
     translate: 0 calc(-100% - 25cqh);
   }
@@ -659,7 +654,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
   .rc:not([data-at='on']) {
     pointer-events: none;
   }
-  /* rolling down the page turns it, as a wheel does; the slow turn is inside that */
+  /* rotation from the roll transition; the slow spin is nested inside */
   .rc__roll {
     position: absolute;
     inset: 0;
@@ -680,7 +675,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
   /* the art, inside the ring of lettering */
   .rc__art {
     position: absolute;
-    /* a hair past the ring, so the ring is always its edge and no page shows between them */
+    /* slightly overlaps the ring so no gap shows */
     inset: 34.35%;
     border-radius: 50%;
     overflow: hidden;
@@ -785,7 +780,7 @@ const ARM = 'M0 0L0 640Q0 690 -16 730L-22 750'
       margin-top: 1.4rem;
     }
   }
-  /* the keys mean nothing on a touch screen */
+  /* hide keyboard hints on touch screens */
   @media (hover: none) {
     .cr__hint {
       display: none;

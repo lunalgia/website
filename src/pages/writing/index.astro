@@ -39,7 +39,7 @@ const one = (k: string) => WRITING_KINDS[k as keyof typeof WRITING_KINDS].label.
           latest.data.image ? (
             <Image src={latest.data.image} alt="" widths={[700, 1100, 1500]} sizes="(min-width: 900px) 52vw, 92vw" class="feat__img" loading="eager" />
           ) : (
-            // no picture of its own: the pale lily on the deep lavender of the Writings panel
+            // fallback image: the pale lily
             <span class="feat__img feat__lily">
               <Image src={lilyPale} alt="" widths={[600, 1000, 1334]} sizes="(min-width: 900px) 46vw, 82vw" loading="eager" />
             </span>

@@ -1,9 +1,9 @@
 ---
 import Flip from '@/components/Flip.astro'
 /**
- * Board 2: Writings. A "garden" in the henry.codes sense: the three kinds of
- * writing, each with a faint description; hovering a kind opens its latest
- * pieces. Positions are in board units (1920 wide).
+ * Home section 2: Writings. The three kinds of writing with a short description
+ * each; hovering a kind shows its latest pieces. Positions are in board units
+ * (1920 wide).
  */
 import { Image } from 'astro:assets'
 import { WRITING_KINDS } from '@/content.config'
@@ -105,7 +105,7 @@ const letters = [
   gsap.registerPlugin(ScrollTrigger)
 
   /**
-   * The lily develops out of an ordered dither, like a print in a tray.
+   * The lily fades in through an ordered dither.
    *
    * Each pixel gets a threshold (4×4 Bayer, a little noise, a top-to-bottom
    * bias) and appears once the reveal passes it. The thresholds are worked out
@@ -157,7 +157,7 @@ const letters = [
       )
       .catch(() => null)
     if (!bitmap) return null
-    // a real pause, not one forced into the middle of a scroll
+    // wait for an idle moment rather than interrupting a scroll
     await new Promise<void>((r) => whenIdle(r, 3000))
     canvas.width = W
     canvas.height = h
@@ -240,8 +240,8 @@ const letters = [
   }
 
   /**
-   * The lens: under the cursor the watermark gives way to the inked lily,
-   * inside a hard-edged circle with a hairline ring. The lens lives in screen
+   * Lens: a circle under the cursor shows the full lily instead of the watermark,
+   * with a thin ring. The lens lives in screen
    * coordinates and is redrawn every frame while open, so it stays under a
    * still cursor while the page (and the lily's slower parallax) scrolls past.
    */
@@ -376,7 +376,7 @@ const letters = [
       },
     })
 
-    // the lily drifts a touch slower than the page
+    // lily parallax
     gsap.fromTo(
       lily,
       { yPercent: 6 },

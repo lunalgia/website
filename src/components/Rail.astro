@@ -1,9 +1,8 @@
 ---
 /**
- * The scrollbar: a hairline down the right edge with a broken moon as its thumb
- * (lunalgia, moon pain): a photograph of the moon with its left part broken off,
- * printed in ink (scripts/moon.py). The line stops short of it above and below,
- * and hovering the rail or dragging tips the piece a little. On posts the line also carries a tick for each part and each
+ * Custom scrollbar: a thin line down the right edge with a moon image as the
+ * thumb (dithered by scripts/moon.py). The line has a gap around the thumb, and
+ * the thumb tilts slightly on hover or drag. On posts the line also carries a tick for each part and each
  * note; hover one for its name, click to go there. Desktop pointers only, and
  * only with JS: touch screens and no-JS visitors keep the native scrollbar.
  * The rail is decoration over native scrolling, so the keyboard, the wheel and
@@ -45,7 +44,7 @@ import moon3 from '@/assets/rail/moon@3x.png?url'
       l ? l.scrollTo(y, { immediate }) : scrollTo({ top: y, behavior: immediate ? 'instant' : 'smooth' })
     }
 
-    // the moon follows the page
+    // move the thumb with scroll position
     let frame = 0
     const draw = () => {
       frame = 0

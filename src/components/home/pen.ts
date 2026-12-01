@@ -1,21 +1,15 @@
 /**
- * How a hand writes "Lunalgia" in Louise: the pen's path, in board units, in
- * the order it is written. The hero reveals each letter's outline
- * (lunalgia.json) through these strokes, so the word appears the way it would
- * be written rather than drawn left to right.
+ * Handwriting strokes for "Lunalgia" in Louise, in board units and writing
+ * order. The hero reveals each letter's outline (lunalgia.json) along these
+ * strokes, so the word appears as if written instead of wiping left to right.
  *
- * The word is one movement. The L goes in at its hook, up over the top, down
- * the stem, round the teardrop and back along the baseline into the u. Each
- * up-and-down stroke (u, n, i) goes up to its top and back down the same line;
- * the a and the g run up the connector to their knob, come back round over the
- * thick top, round the bowl, up the stem and down again, the g on into its
- * loop; the l goes up its hairline and down through the teardrop. The i is
- * dotted last. Retracing a line reveals nothing new, as with a real pen.
+ * The word is one continuous stroke. Up-and-down strokes (u, n, i) go up and
+ * back down the same line; retraced segments reveal nothing new. The i is
+ * dotted last.
  *
- * `w` is the width of the nib needed to cover the glyph along that stretch
- * (wider where the letter swells). A `retrace` goes back over ink that is
- * already there, so the pen moves through it quicker. The centre lines here were traced by hand;
- * the skeleton "strokes" in lunalgia.json are not used.
+ * `w` is the nib width needed to cover the glyph along that segment. A `retrace`
+ * goes back over existing ink, so it is drawn faster. The centre lines were
+ * traced by hand; the skeleton "strokes" in lunalgia.json are not used.
  */
 type Pt = [number, number]
 export interface PenStroke {
@@ -81,8 +75,7 @@ export const PEN: PenStroke[] = [
     pts: i === A.length - 1 ? [...shift(pts, 173.82), [1207, 550.5] as Pt] : shift(pts, 173.82),
     retrace: A_RETRACE[i],
   })),
-  // the dot of the i, once the word is done: a touch of the pen at its centre,
-  // the ink spreading out from there (the hero grows the nib, see Hero.astro)
+  // the i dot, drawn last by growing the nib from its centre (see Hero.astro)
   { letter: 6, w: 12, pts: [[1150.2, 512.4], [1150.25, 512.35]], lift: true },
 ]
 

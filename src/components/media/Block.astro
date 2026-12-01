@@ -1,18 +1,15 @@
 ---
 /**
- * The books, one at a time, as one giant book printed in the site's ink: the
- * cover lying flat, in colour, and under it the edges of the paper, as thick as the
- * book has pages and ruled by hand (src/lib/block.ts). There is no play of light,
- * as there is on the record: paper does not catch it. Going to the next slides this
- * one down off the page and the next one in from above; click the book, or use the
- * arrows, the keys or a sideways swipe. Only the first is in the page; the rest are
- * drawn from .bk__data as you come to them, so their covers stay unloaded until you
- * are near.
+ * Book carousel: one book at a time, drawn in the site's ink: the cover flat in
+ * colour with the page edges under it, as thick as the page count
+ * (src/lib/block.ts). Next/previous slides the current book down and the next in
+ * from above; click the book, use the arrows, the keys or a sideways swipe. Only
+ * the first book is in the HTML; the rest are built from .bk__data on demand, so
+ * their covers load lazily.
  *
- * The details hold still as the films' do: every book's value for a line sits in
- * the same cell, so each line is as tall as its longest entry and only the words
- * turn over. The ribbon belongs to the book: it swings as the book lands, then leans
- * after the pointer.
+ * The details don't shift between books: every book's value for a row sits in
+ * the same grid cell, so rows are as tall as their longest entry and only the
+ * text flips. The ribbon swings when a book lands and leans toward the pointer.
  */
 import Score from './Score.astro'
 import { COVER_H, COVER_W, HEIGHT, WIDTH, blockOf, coverMatrix, ribbonOf } from '@/lib/block'
@@ -74,7 +71,7 @@ const letters = (s: string) => {
       <div class="bk__k bk__slot">
         {items.map((_, i) => <div class="bk__part" data-i={i} data-state={state(i)}><div class="bk__ln" style="--k:0">{pad(i + 1)} / {pad(items.length)}</div></div>)}
       </div>
-      {/* titles rest on the line under them, however many lines the longest one takes */}
+      {/* titles bottom-aligned, whatever the longest one's line count */}
       <h3 class="bk__t bk__slot">
         {
           items.map((b, i) => (
@@ -172,7 +169,7 @@ const letters = (s: string) => {
     let current = stage.querySelector<SVGSVGElement>('.bk__book')!
     if (!current) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    /** a clean copy to draw the others from, keeping the component's scoped styles */
+    /** template to clone the others from, keeping the component's scoped styles */
     const blank = current.cloneNode(true) as SVGSVGElement
     /** where the ribbon of the book in front starts */
     let from = blockOf(books[0].pages).ribbon
@@ -213,7 +210,7 @@ const letters = (s: string) => {
     const wake = () => {
       if (!frame) frame = requestAnimationFrame(tick)
     }
-    /** the cover either side of you, so the next one arrives with its art on */
+    /** preload the neighbouring covers */
     const nearby = new Set<number>()
     const preload = (i: number) => {
       for (const j of [i - 1, i + 1, i + 2]) {
@@ -229,23 +226,23 @@ const letters = (s: string) => {
       if (!dir) return
       a = next
       n.textContent = String(a + 1).padStart(2, '0')
-      // this one goes off the way you are going, and the next comes in behind it
+      // slide the current book out in the direction of travel and the next one in
       const old = current
       old.dataset.at = dir > 0 ? 'below' : 'above'
       setTimeout(() => old.remove(), still ? 0 : 900)
       current = draw(a)
       current.dataset.at = dir > 0 ? 'above' : 'below'
       stage.append(current)
-      // let it be drawn where it starts, so that it moves
+      // force a layout at the start position so the transition runs
       current.getBoundingClientRect()
       current.dataset.at = 'on'
-      // the ribbon trails behind as it comes in, and settles
+      // ribbon swing on arrival
       if (!still) {
         sway = -dir * 1.5
         vel = 0
         wake()
       }
-      // the old words tip away, the new ones come up in the same place, and nothing else moves
+      // flip the detail text in place
       parts.forEach((el) => {
         if (Number(el.dataset.i) === a) el.dataset.state = 'on'
         else if (el.dataset.state === 'on') {
@@ -271,8 +268,8 @@ const letters = (s: string) => {
       e.preventDefault()
     }
     addEventListener('keydown', onKey)
-    // sideways scrolling (a trackpad swipe, or shift and the wheel) goes through them;
-    // scrolling down always moves the page, so the book never traps you
+    // horizontal scroll (trackpad swipe or shift+wheel) changes books; vertical
+    // scroll always scrolls the page
     let acc = 0
     let last = 0
     stage.addEventListener(
@@ -308,7 +305,7 @@ const letters = (s: string) => {
       else if (Math.hypot(dx, dy) < 8 && (e.target as Element).closest('.bk__paper, .bk__cover, .bk__ground')) set(a + 1)
     })
     stage.addEventListener('pointercancel', () => (down = null))
-    // the ribbon leans after the pointer
+    // ribbon follows the pointer
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
       const r = stage.getBoundingClientRect()
@@ -325,7 +322,7 @@ const letters = (s: string) => {
       { once: true },
     )
   }
-  // the site swaps pages without reloading, so set up on every arrival, not once
+  // run on every astro:page-load (client-side navigation)
   document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.bk').forEach(setup))
 </script>
 
@@ -341,15 +338,15 @@ const letters = (s: string) => {
     cursor: pointer;
   }
   .bk {
-    /* the column the details keep, clear of the book */
+    /* details column width */
     --side: min(30vw, 27rem);
   }
   .bk__body {
     position: relative;
-    /* the screen, under the site header, the section bar and this section's own */
+    /* viewport height minus the site header, section bar and this section's header */
     min-height: clamp(34rem, calc(100svh - 8.5rem), 58rem);
   }
-  /* out to both edges of the screen, and cut off at the rule above */
+  /* full-bleed, clipped at the rule above */
   .bk__stage {
     --clear: calc(4vw + var(--side) + 1rem);
     position: absolute;
@@ -363,7 +360,7 @@ const letters = (s: string) => {
     outline: 1.5px solid var(--ultramarine);
     outline-offset: -1.5px;
   }
-  /* all of it on stage, as large as the room beside the details allows */
+  /* the book, as large as the space beside the details allows */
   .bk__book {
     --w: min(calc(100cqw - var(--clear) - 1rem), calc(100cqh * 733 / 800));
     position: absolute;
@@ -441,7 +438,7 @@ const letters = (s: string) => {
   .bk__part[data-state='off'] {
     visibility: hidden;
   }
-  /* a sweep down the column: --k counts the lines, from the top */
+  /* staggered by line index (--k) */
   .bk__ln {
     transition:
       translate 0.6s var(--ease-out),
@@ -461,7 +458,7 @@ const letters = (s: string) => {
     opacity: 0;
     transition: none;
   }
-  /* the title turns over letter by letter, as the crate's do */
+  /* per-letter title flip, as in Crate */
   .bk__t {
     align-items: end;
     margin: 0.7rem 0 0.4rem;
@@ -523,7 +520,7 @@ const letters = (s: string) => {
     align-items: center;
     gap: 0.6rem 0.9rem;
   }
-  /* in the terminal blocks' blue, ultramarine eased toward the lavender */
+  /* a blue between ultramarine and lavender, as in the terminal blocks */
   .bk__tag {
     padding: 0.4rem 0.6rem;
     background: #3a3d9c;
@@ -583,7 +580,7 @@ const letters = (s: string) => {
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
-  /* the one thing to do here: go and read it */
+  /* review link button */
   .bk__links .bk__go {
     display: inline-flex;
     gap: 0.6rem;
@@ -629,7 +626,7 @@ const letters = (s: string) => {
       margin-top: 1.4rem;
     }
   }
-  /* the keys mean nothing on a touch screen */
+  /* hide keyboard hints on touch screens */
   @media (hover: none) {
     .bk__hint {
       display: none;

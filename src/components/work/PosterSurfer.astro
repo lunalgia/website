@@ -1,21 +1,19 @@
 ---
 /**
- * Posters on a perspective track, after componentry's "collection surfer": they
- * stand one behind the other on a diagonal running back into the page, turned
- * a little, and the whole line slides forward as you move through it.
+ * Posters on a perspective track (after componentry's "collection surfer"):
+ * they stand one behind another on a diagonal going back into the page,
+ * slightly rotated, and the line slides forward as you move through it.
  *
- * Unlike the original, nothing is ever re-mounted or duplicated: every poster
- * has a place on one continuous loop, from the bottom left corner (where the
- * ones you have passed fade out) to the far end of the track (where the next
- * ones fade in).
- * A poster only wraps from one end to the other while it is invisible, so going
- * past the last one back to the first is as smooth as any other step.
+ * Unlike the original, nothing is re-mounted or duplicated: every poster has a
+ * position on one continuous loop, from the bottom left (where passed posters
+ * fade out) to the far end (where upcoming ones fade in). A poster only wraps
+ * from one end to the other while invisible, so looping from last to first is
+ * as smooth as any other step.
  *
- * The posters are evenly spaced along one straight line in depth; the current
- * one is turned more towards you and the others are dimmed, so it reads as the
- * one in focus. Click another to bring it there; click the current one to open
- * it whole, centred over the page, where the arrow keys keep going through
- * them. Drag or scroll sideways too. Each poster is a Markdown file in
+ * Posters are evenly spaced along one line in depth; the current one is rotated
+ * more toward the viewer and the others are dimmed. Click another to bring it
+ * forward; click the current one to open it full size, where the arrow keys
+ * still work. Drag or scroll sideways too. Each poster is a Markdown file in
  * src/content/posters.
  */
 import { getImage } from 'astro:assets'
@@ -74,7 +72,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       }
     </div>
 
-    {/* the front poster's name, set large in the empty half; its letters flip over when it changes */}
+    {/* current poster's title, large on the left; flips when it changes */}
     <div class="ps__caps" aria-live="polite">
       {
         slides.map((s, i) => (
@@ -165,8 +163,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
         // dim, the passed ones (closer, so bigger) more than the ones to come
         const f = clamp(1 - Math.abs(d))
         const rot = lerp(-32, -12, f)
-        // the others sit under a lavender veil; the posters stay opaque, so where
-        // they overlap one simply hides the other instead of showing through
+        // the others get a lavender overlay; posters stay opaque, so where they overlap
+        // one hides the other instead of showing through
         const veil = lerp(0.45, 0, f)
         // fading at the ends; on a phone there is no room for the passed ones
         // (quickly, so a fading poster is never seen through for long)
@@ -180,8 +178,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       })
       const front = mod(Math.round(pos), n)
       if (front !== shown) {
-        // the old name tips away over the top, the new one comes up from below;
-        // a name that has left drops back underneath, unseen, for next time
+        // title flip: old one rotates out, new one in; the old one resets out of sight
         const old = caps[shown]
         old?.classList.replace('is-on', 'was-on')
         setTimeout(() => {
@@ -214,7 +211,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       if (box.open) show(k)
     }
 
-    // the current poster, whole, centred over the page
+    // open the current poster full size
     const box = root.querySelector<HTMLDialogElement>('.ps__box')!
     const boxImg = box.querySelector('img')!
     const boxCap = box.querySelector('.ps__boxcap')!
@@ -236,7 +233,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
     const open = () => {
       show()
       box.showModal()
-      // the page stays where it is underneath
+      // lock page scroll while open
       ;(window as any).__lenis?.stop()
     }
     box.addEventListener('close', () => (window as any).__lenis?.start())
@@ -535,7 +532,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
     text-transform: uppercase;
   }
 
-  /* the poster, whole: a framed card over a tint, its close label on the top edge */
+  /* full-size poster: framed card over a tinted backdrop, close label on the top edge */
   .ps__box {
     max-width: none;
     max-height: none;

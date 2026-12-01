@@ -1,13 +1,11 @@
 ---
 /**
- * Board 3: "Hello, I go by Lilian" laid across a dithered painting. The part
- * of the line that crosses the picture is white: a second copy of the line sits
- * inside the picture's clip, at the same place, so the split is exact at any
- * size and survives the reveal animation.
+ * Home section 3: "Hello, I go by Lilian" over a dithered painting. A second
+ * copy of the text, clipped to the picture, is white, so the colour split is
+ * exact at any size and during the animation.
  *
- * Reveal ("phase in"): the painting is simply there; each letter of the line
- * arrives from a soft blur, 28 ms after the one before. Both copies carry the
- * same letters with the same delays, so the white part stays exact throughout.
+ * Animation: each letter fades in from a blur, staggered by 28 ms. Both copies
+ * use the same delays so they stay in sync.
  */
 import { Image } from 'astro:assets'
 import cobweb from '@/assets/home/cobweb.png'
@@ -102,8 +100,7 @@ const letters = [...line]
     position: absolute;
     margin: 0;
     white-space: nowrap;
-    /* Instrument Serif italic, as the site's other display lines. It is narrower
-       than the Fraunces it replaces, so it is set 25% larger to span the board */
+    /* Instrument Serif italic, set 25% larger so the line spans the board */
     font-family: var(--font-display);
     font-style: italic;
     font-size: calc(var(--fs) * var(--u) * 1.25);
