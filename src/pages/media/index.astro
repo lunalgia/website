@@ -29,7 +29,10 @@ const rooms = [
 <Base title="Media" description="Books, records and films, with reviews.">
   <header class="ah">
     <h1 class="ah__t">Media</h1>
-    <p class="ah__lede">What I read, listen to and watch. Open any cover or row for its details, and the full review from there.</p>
+    <p class="ah__lede">
+      Books, music and films I've gone through. I try to write reviews for them (click on the cover for more details
+      and the reviews). For some recommendations, and my <em>taste</em>, you may enjoy the highlighted ones.
+    </p>
   </header>
   <nav class="ax-bar" aria-label="sections">
     {rooms.map((r) => <a href={`#${r.id}`} data-room={r.id}>{r.label} <sup>{pad(r.n)}</sup></a>)}

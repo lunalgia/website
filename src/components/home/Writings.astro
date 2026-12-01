@@ -61,7 +61,6 @@ const letters = [
   </h2>
 
   <div class="garden">
-    <p class="meta garden__meta">the garden · sorted by how finished it is</p>
     <ul class="garden__rows" role="list">
       {
         kinds.map((k, i) => (
@@ -83,7 +82,7 @@ const letters = [
                 ))}
                 {k.items.length < 2 && (
                   <li class="garden__ghost">
-                    <span class="garden__entry">the next one goes here</span>
+                    <span class="garden__entry">nothing yet</span>
                     <span class="garden__date">— · — · —</span>
                   </li>
                 )}
@@ -358,7 +357,7 @@ const letters = [
     gsap.set(title, { opacity: 0, y: 40 })
     gsap.set(wm.querySelector('img'), { opacity: 0 })
     const plan = prepare(wm)
-    gsap.set('.garden__meta, .garden__row, .writings__all, .writings__count', { opacity: 0, y: 18 })
+    gsap.set('.garden__row, .writings__all, .writings__count', { opacity: 0, y: 18 })
 
     ScrollTrigger.create({
       trigger: root,
@@ -370,7 +369,7 @@ const letters = [
         tl.to(title, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.05 }, 0.25)
         tl.call(() => develop(wm, plan), [], 0.5)
         tl.to(
-          '.garden__meta, .garden__row, .writings__all, .writings__count',
+          '.garden__row, .writings__all, .writings__count',
           { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 },
           0.6,
         )
@@ -477,9 +476,6 @@ const letters = [
     pointer-events: none;
   }
 
-  .garden__meta {
-    color: var(--lavender);
-  }
   .garden__rows {
     border-bottom: 1px solid rgb(160 149 201 / 0.35);
   }
@@ -614,9 +610,6 @@ const letters = [
       width: 72%;
       margin: 0.5rem 0 1.5rem;
     }
-    .garden__meta {
-      margin-bottom: 1rem;
-    }
     .writings__all {
       display: inline-block;
       margin-top: 2rem;
@@ -652,10 +645,6 @@ const letters = [
       top: calc(352 * var(--u));
       width: calc(1000 * var(--u));
       font-size: calc(20 * var(--u));
-    }
-    .garden__meta {
-      font-size: calc(15 * var(--u));
-      margin-bottom: calc(26 * var(--u));
     }
     .garden__head {
       padding-block: calc(20 * var(--u)) calc(22 * var(--u));
