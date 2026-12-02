@@ -944,15 +944,6 @@
     "h": 828,
     "taken": "2026-11-14"
   },
-  "/uni/Math/Year 1/Sem 1/Algebra 1/Notes/main.pdf": {
-    "kind": "pdf",
-    "title": "Algebra 1",
-    "pages": 93,
-    "image": "/previews/41d41b1172e7.webp",
-    "w": 640,
-    "h": 792,
-    "taken": "2026-12-02"
-  },
   "/uni/Math/Year 1/Sem 1/Algebra 1/Quizzes/Quiz 0 (practice).pdf": {
     "kind": "pdf",
     "title": "Practice Quiz",
@@ -961,6 +952,15 @@
     "w": 640,
     "h": 828,
     "taken": "2026-10-08"
+  },
+  "/uni/Math/Year 1/Sem 1/Algebra 1/Quizzes/Quiz 0 solutions (password-protected).pdf": {
+    "kind": "pdf",
+    "title": "Practice Quiz Solutions",
+    "pages": 2,
+    "image": "/previews/9614b92d3f64.webp",
+    "w": 640,
+    "h": 828,
+    "taken": "2026-12-02"
   },
   "/uni/Math/Year 1/Sem 1/Algebra 1/Quizzes/Quiz 1 - Lilian.pdf": {
     "kind": "pdf",

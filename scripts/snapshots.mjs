@@ -86,11 +86,27 @@ async function localPdfs() {
 
 const require = createRequire(import.meta.url)
 let pdfjs
+// Passwords to try on protected PDFs, kept out of the repo: PDF_PASSWORDS='["…", "…"]' in .env
+try { process.loadEnvFile(path.join(ROOT, '.env')) } catch {}
+const PDF_PASSWORDS = (() => {
+  try { return JSON.parse(process.env.PDF_PASSWORDS ?? '[]') } catch { return [] }
+})()
+
+async function openPdf(bytes) {
+  for (const password of [undefined, ...PDF_PASSWORDS]) {
+    try {
+      return await pdfjs.getDocument({ data: new Uint8Array(bytes), password, verbosity: 0 }).promise
+    } catch (e) {
+      if (e?.name !== 'PasswordException') throw e
+    }
+  }
+  throw new Error('No password given' + (PDF_PASSWORDS.length ? ' that opens it (PDF_PASSWORDS in .env)' : '; put PDF_PASSWORDS in .env'))
+}
+
 async function renderPdf(bytes) {
   pdfjs ??= await import(require.resolve('pdfjs-dist/legacy/build/pdf.mjs'))
   const { createCanvas } = require('@napi-rs/canvas')
-  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), verbosity: 0 })
-  const doc = await task.promise
+  const doc = await openPdf(bytes)
   const page = await doc.getPage(1)
   const base = page.getViewport({ scale: 1 })
   const viewport = page.getViewport({ scale: WIDTH / base.width })
@@ -127,7 +143,7 @@ async function renderPdf(bytes) {
   if (/^(contents|table of contents|index|abstract|preface)$/i.test(title)) title = ''
   const png = canvas.toBuffer('image/png')
   const pages = doc.numPages
-  await task.destroy()
+  await doc.loadingTask.destroy()
   return { png, title, pages }
 }
 
