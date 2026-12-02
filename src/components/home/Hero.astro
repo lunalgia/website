@@ -6,14 +6,13 @@
  * screens (phones) only the frame, tag and name are shown; the four links move
  * into a menu opened from the button on the frame.
  *
- * Intro animation: the four roads draw in from the page edges, then the name is
- * revealed along handwriting strokes (./pen.ts) with the i dotted last, then the
- * labels fade in.
+ * Intro animation: the four roads draw in from the page edges, then each letter
+ * of the name has its outline traced left to right while its fill fades in,
+ * then the labels fade in.
  */
 import { NAV } from '@/consts'
 import Flip from '@/components/Flip.astro'
 import name from './lunalgia.json' // glyph outlines, positioned as in board1
-import { PEN, penPath } from './pen'
 
 type Road = {
   href: string
@@ -169,19 +168,9 @@ const drawings = [
 
         <a class="hero__name" href="#hello" aria-label="Lunalgia: about me">
           <g transform={g.nameAt || undefined} data-tall-name={g.id === 'tall' ? `${TALL_NAME_SCALE} ${NAME.cx} ${NAME.cy}` : undefined}>
-            {/* the pen: each letter shows only where its strokes have been drawn (masks set by the script) */}
-            <defs>
-              {name.letters.map((_, i) => (
-                <mask id={`pen-${g.id}-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="1200">
-                  {PEN.map((p, order) =>
-                    p.letter === i ? <path class="hero__pen" d={penPath(p.pts)} stroke-width={p.w} data-order={order} data-lift={p.lift ? '' : undefined} data-retrace={p.retrace ? '' : undefined} /> : null,
-                  )}
-                </mask>
-              ))}
-            </defs>
             <g class="hero__ink">
-              {name.letters.map((l, i) => (
-                <path class="hero__letter" d={l.d} data-mask={`url(#pen-${g.id}-${i})`} />
+              {name.letters.map((l) => (
+                <path class="hero__letter" d={l.d} />
               ))}
             </g>
           </g>
@@ -387,18 +376,13 @@ const drawings = [
       return { road, line, len, cut, fromEnd: road.dataset.edge === 'end' }
     })
     roads.forEach(({ line, len }) => range(line, len, 0, 0))
-    // the pen's strokes in writing order, each hidden until the pen gets to it
-    const pen = [...svg.querySelectorAll<SVGPathElement>('.hero__pen')]
-      .sort((a, b) => +a.dataset.order! - +b.dataset.order!)
-      .map((el) => ({ el, len: el.getTotalLength(), lift: el.dataset.lift !== undefined, retrace: el.dataset.retrace !== undefined }))
-    pen.forEach(({ el, len, lift }) => {
-      if (lift) el.style.strokeWidth = '0'
-      else {
-        el.style.strokeDasharray = `${len} ${len + 1}`
-        el.style.strokeDashoffset = String(len)
-      }
+    letters.forEach((l) => {
+      const n = l.getTotalLength()
+      l.style.strokeDasharray = `${n} ${n}`
+      l.style.strokeDashoffset = String(n)
+      l.style.fillOpacity = '0'
+      l.style.strokeOpacity = '1'
     })
-    letters.forEach((l) => l.setAttribute('mask', l.dataset.mask!))
     gsap.set(labels, { opacity: 0, y: 6 })
     frame.style.strokeDasharray = `0 ${frameLen}`
     frame.style.opacity = '0' // a zero-length dash still leaves a speck at the corner
@@ -446,93 +430,24 @@ const drawings = [
       0.1,
     )
 
-    // 3. the name: one continuous stroke, eased at start and end, slower on curves and
-    // faster over retraced parts; then the i is dotted (starts sooner on phones, with no roads)
-    const START = roads.length ? 1.5 : 0.6
-    const WRITE = 2.7
-    const RETRACE = 0.3 // time factor for retraced segments
-    const TURN = 9 // time cost of a 1-radian bend, in units of line length
-    /**
-     * Timing: time along each stroke grows with its length and curvature, so the
-     * pen slows on tight curves and moves quickly along straight strokes. Each
-     * stroke becomes a lookup table from elapsed time to drawn length.
-     */
-    const rhythm = (s: (typeof pen)[number]) => {
-      const n = Math.max(2, Math.ceil(s.len / 1.5))
-      const pts = Array.from({ length: n + 1 }, (_, k) => s.el.getPointAtLength((s.len * k) / n))
-      // how sharply the line bends at each step
-      const bends = [0]
-      let dir = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)
-      for (let k = 1; k <= n; k++) {
-        const next = Math.atan2(pts[k].y - pts[k - 1].y, pts[k].x - pts[k - 1].x)
-        bends.push(Math.abs(Math.atan2(Math.sin(next - dir), Math.cos(next - dir))))
-        dir = next
-      }
-      // spread the slowdown over ~10 units either side of each bend (a bell curve),
-      // so it eases in and out instead of braking at a point
-      const R = 7
-      const bell = Array.from({ length: 2 * R + 1 }, (_, j) => Math.exp(-(((j - R) / (R / 2)) ** 2)))
-      const sum = bell.reduce((a, b) => a + b, 0)
-      const soft = bends.map((_, k) => bell.reduce((acc, wt, j) => acc + wt * (bends[k + j - R] ?? 0), 0) / sum)
-      const lens = [0]
-      const costs = [0]
-      for (let k = 1; k <= n; k++) {
-        lens.push((s.len * k) / n)
-        costs.push(costs[k - 1] + (s.len / n + TURN * soft[k]) * (s.retrace ? RETRACE : 1))
-      }
-      return { lens, costs }
-    }
-    /** how much of a stroke is drawn once `t` of its time has gone by */
-    const drawnAt = ({ lens, costs }: ReturnType<typeof rhythm>, t: number) => {
-      let lo = 0
-      let hi = costs.length - 1
-      while (hi - lo > 1) {
-        const mid = (lo + hi) >> 1
-        if (costs[mid] <= t) lo = mid
-        else hi = mid
-      }
-      const f = (t - costs[lo]) / (costs[hi] - costs[lo] || 1)
-      return lens[lo] + (lens[hi] - lens[lo]) * f
-    }
-    const draw = (strokes: typeof pen, at: number, duration: number, ease: string) => {
-      const tables = strokes.map(rhythm)
-      const cost = tables.map((r) => r.costs[r.costs.length - 1])
-      const total = cost.reduce((a, b) => a + b, 0)
-      const w = { t: 0 }
-      tl.to(
-        w,
-        {
-          t: total,
-          duration,
-          ease,
-          onUpdate: () => {
-            let from = 0
-            strokes.forEach((s, i) => {
-              const local = w.t - from
-              const drawn = local <= 0 ? 0 : local >= cost[i] ? s.len : drawnAt(tables[i], local)
-              s.el.style.strokeDashoffset = String(s.len - drawn)
-              from += cost[i]
-            })
-          },
-        },
-        at,
-      )
-    }
-    draw(pen.filter((s) => !s.lift), START, WRITE, 'sine.inOut')
-    // the i dot: after a short pause, grow it from its centre
-    pen
-      .filter((s) => s.lift)
-      .forEach((s) => tl.to(s.el, { strokeWidth: +s.el.getAttribute('stroke-width')!, duration: 0.5, ease: 'power2.out' }, START + WRITE + 0.18))
-    const done = START + WRITE + 0.35
+    // 3. the name: each letter's outline is traced and its fill fades in behind
+    // it, letters staggered left to right (starts sooner on phones, with no roads)
+    const START = roads.length ? 1.75 : 0.7
+    const STAGGER = 0.16
+    letters.forEach((l, i) => {
+      const at = START + i * STAGGER
+      tl.to(l, { strokeDashoffset: 0, duration: 1.15, ease: 'power2.inOut' }, at)
+      tl.to(l, { fillOpacity: 1, duration: 0.9, ease: 'power1.inOut' }, at + 0.55)
+      // fade the outline once the fill is in: the stroke makes the letter look
+      // heavier, and removing it at full opacity would make the letter jump
+      tl.to(l, { strokeOpacity: 0, duration: 0.6, ease: 'power1.out' }, at + 1.1)
+    })
+    const done = START + letters.length * STAGGER + 1.1
 
     // 4. labels and tag fade in
     tl.to(labels, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1 }, done - 1.2)
     tl.to(tag, { opacity: 1, duration: 1.2, ease: 'power2.out' }, done - 1)
-    // remove the masks so no pixels stay hidden
-    tl.call(() => {
-      letters.forEach((l) => l.removeAttribute('mask'))
-      pen.forEach(({ el }) => el.removeAttribute('style'))
-    })
+    tl.call(() => letters.forEach((l) => l.removeAttribute('style')))
 
     // any input speeds the animation to the end (jumping straight there looks like a stutter)
     const finish = () => {
@@ -660,11 +575,11 @@ const drawings = [
   .hero__ink {
     fill: var(--ultramarine);
   }
-  /* mask stroke: white reveals the letter underneath */
-  .hero__pen {
-    fill: none;
-    stroke: #fff;
-    stroke-linecap: round;
+  /* outline drawn during the intro; hidden at rest */
+  .hero__letter {
+    stroke: var(--ultramarine);
+    stroke-width: 1.4px;
+    stroke-opacity: 0;
     stroke-linejoin: round;
   }
   /* while a road is drawing, square ends: a round cap on an empty dash is a dot */
