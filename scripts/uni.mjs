@@ -14,7 +14,7 @@
  *   "Past - 2022 course" becomes "2022 Fall - Course page archive"; a folder already named in the
  *   Past Material style ("Past - 2022 Fall - Prof. X (source)") keeps that name.
  *   The course name comes from the `past:` field of the course's file in src/content/academics.
- * - Never published: the top-level folders .moodle-inbox, Projects and Studies (study plans and prep material), "(fourthground)" folders (the archive's owners asked not to be hosted; the site links to it), Books/ (copyrighted textbooks), Margin's Assessment notes/ folders and margin.json files, _to_delete/ and _backup-… folders, Syncthing and git folders,
+ * - Never published: the top-level folders .moodle-inbox, Projects and Studies (study plans and prep material), "(fourthground)" folders (the archive's owners asked not to be hosted; the site links to it), Books/ (copyrighted textbooks), Margin's Assessment notes/ folders and margin.json files, _to_delete/ and _backup-… folders, the folders listed in HELD_BACK, Syncthing and git folders,
  *   lock and temp files, LaTeX build files, and anything of 25 MiB or more (Cloudflare Pages'
  *   per-file limit). Large files are listed at the end.
  * - Removing: a file in public/uni is deleted only if this script put it there (it is listed in
@@ -48,6 +48,8 @@ const SKIP_TOP = new Set(['.moodle-inbox', 'Projects', 'Studies'])
 const NOT_HOSTED = /\(fourthground\)/
 // Dated backup copies such as Notes/_backup-2026-11-27 duplicate the live folder beside them.
 const BACKUP = /^_backup-/
+// Folders held back from the site for now, as paths relative to ~/Uni.
+const HELD_BACK = new Set(['Math/Year 1/Sem 1/Algebra 1/Notes'])
 
 const rel = (p) => p.split(path.sep).join('/')
 
@@ -96,7 +98,7 @@ async function walk(dir, names) {
     const full = path.join(dir, e.name)
     if (dir === SRC && SKIP_TOP.has(e.name)) continue
     if (e.isDirectory()) {
-      if (!SKIP_DIRS.has(e.name) && !BACKUP.test(e.name) && !NOT_HOSTED.test(e.name)) await walk(full, names)
+      if (!SKIP_DIRS.has(e.name) && !BACKUP.test(e.name) && !NOT_HOSTED.test(e.name) && !HELD_BACK.has(rel(path.relative(SRC, full)))) await walk(full, names)
       continue
     }
     if (!e.isFile() || SKIP_FILE.some((r) => r.test(e.name))) continue
