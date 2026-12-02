@@ -1,9 +1,9 @@
 ---
 /**
- * The full list, after A24's film index: grouped by year, the year set large
- * on the first row of its group, the title big, a couple of narrow columns,
- * the score at the end. The cover follows the cursor along the rows; clicking
- * a row opens its details underneath, with the way through to the full review.
+ * Full list (after A24's film index): grouped by year, with the year shown large
+ * on its group's first row, then the title, a couple of narrow columns and the
+ * score. The cover follows the cursor; clicking a row expands its details with a
+ * link to the full review.
  */
 import { pad, type CatalogueItem } from '@/lib/catalogue'
 interface Column {
@@ -116,7 +116,7 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
     root.addEventListener('pointermove', (e) => {
       cover.style.translate = `${e.clientX + 24}px ${e.clientY - cover.offsetHeight / 2}px`
     })
-    // rows rise in as they come into view; armed by JS, so nothing is hidden without it
+    // rows fade up as they scroll into view; armed by JS only, so nothing is hidden without it
     if (still) return
     root.classList.add('is-armed')
     const io = new IntersectionObserver(
@@ -135,7 +135,7 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
     root.querySelectorAll('.ix__h, .ix__head, .ix__row').forEach((el) => io.observe(el))
     document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true })
   }
-  // the site swaps pages without reloading, so set up on every arrival, not once
+  // run on every astro:page-load (client-side navigation)
   document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.ix').forEach(setup))
 </script>
 
@@ -281,8 +281,8 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
   .ix__right b {
     font: italic 400 1.7rem/1 var(--font-display);
   }
-  /* the small inverted tag, as A24 marks what is now playing */
-  /* in the terminal blocks' blue, ultramarine eased toward the lavender */
+  /* small filled tag (like A24's "now playing") */
+  /* a blue between ultramarine and lavender, as in the terminal blocks */
   .ix__tag {
     padding: 0.3rem 0.45rem;
     background: #3a3d9c;
@@ -298,7 +298,7 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
     border: 1px solid rgb(2 8 135 / 0.45);
     color: var(--ultramarine);
   }
-  /* the details open by easing the row's height from nothing */
+  /* details expand by animating height from 0 */
   .ix__open {
     display: grid;
     grid-template-rows: 0fr;
@@ -395,7 +395,7 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
   .ix__none {
     color: var(--muted);
   }
-  /* rows rise in as they come into view */
+  /* scroll-in animation */
   .ix.is-armed :is(.ix__h, .ix__head, .ix__row) {
     opacity: 0;
     translate: 0 1.2rem;

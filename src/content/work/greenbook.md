@@ -1,7 +1,7 @@
 ---
 title: 'greenbook'
 kind: project
-summary: "A book style for LaTeX's memoir class: hanging section numbers, chapter heads under a band of colour, boxed theorems with their names in the margin, notes in the margin, a coloured cover and a grid table of contents."
+summary: 'A LaTeX book style I made for writing “books”. It is suited for longer works, and was a fun project in trying to remove as much of the plain “LaTeX” feel as I could.'
 date: 2026-10-21
 cover: ./images/greenbook.jpg
 role: 'design and code'

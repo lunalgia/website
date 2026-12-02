@@ -1,6 +1,6 @@
 /**
  * Every parenthetical in running text gets `data-parenthetical`, so CSS can set
- * it a step quieter than the sentence around it (after enscribe.dev).
+ * it in a lighter colour than the surrounding text (after enscribe.dev).
  *
  * Works on the HTML tree, so a parenthetical may hold emphasis, links, maths or
  * a footnote mark. Only the outermost pair is wrapped; a "(" straight after a

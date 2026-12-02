@@ -1,19 +1,18 @@
 ---
 /**
- * The pictures on /bookmarks: a loose, endless field you drag about, after
- * xavicf.com/vibes (a scatter of pictures, nothing lined up) and componentry's
- * "fisheye infinite grid" (one surface that repeats both ways and bulges
- * towards you in the middle).
+ * The pictures on /bookmarks: an infinite draggable field, after xavicf.com/vibes
+ * (scattered, unaligned pictures) and componentry's "fisheye infinite grid" (one
+ * surface that repeats in both directions and bulges out in the middle).
  *
- * The browser lays the field out: a wall of cells a little bigger than the
- * window, each holding one picture at a jittered size, place and tilt (seeded,
- * so it is the same mess every visit), the pictures dealt out in shuffled
- * rounds. The wall repeats in both directions; every frame each picture is put
- * at its place relative to the camera, wrapped onto the wall, and then pushed
- * through a lens that magnifies the middle and squeezes the edges.
+ * Layout: a wall of cells slightly larger than the window, each holding one
+ * picture with jittered size, position and rotation (seeded, so it's the same on
+ * every visit), with pictures distributed in shuffled rounds. The wall repeats in
+ * both directions; each frame, every picture is positioned relative to the
+ * camera, wrapped onto the wall, then passed through a lens that magnifies the
+ * middle and compresses the edges.
  *
- * Drag (with a throw), arrow keys, or scroll sideways to move; click a picture
- * to see it whole. Expanded to the whole window, the scroll wheel moves it too.
+ * Drag (with momentum), arrow keys, or scroll sideways to move; click a picture
+ * to see it full size. In full-window mode the scroll wheel moves it too.
  * Without JS the pictures are a plain wrapped row.
  */
 import { getImage } from 'astro:assets'
@@ -416,8 +415,8 @@ const pics = await Promise.all(
     margin: 0;
     background: var(--bg);
   }
-  /* the whole window: the pictures fade out under a clear strip at the top,
-     where the labels sit on paper chips, so they read over anything */
+  /* full-window mode: pictures fade out under a strip at the top, where the labels
+       sit on background chips so they stay readable */
   .pf.is-full .pf__wall {
     mask-image: linear-gradient(transparent 2.4rem, #000 6.5rem);
   }
@@ -466,7 +465,7 @@ const pics = await Promise.all(
   .pf__wall {
     position: absolute;
     inset: 0;
-    /* no frame: the field fades into the page at its edges */
+    /* edges fade into the page */
     mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
       linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
     mask-composite: intersect;
@@ -483,7 +482,7 @@ const pics = await Promise.all(
     width: 100%;
     height: auto;
     pointer-events: none;
-    /* muted, like the video thumbnails, until you point at one */
+    /* muted until hovered, like the video thumbnails */
     filter: saturate(0.6) contrast(0.94);
     opacity: 0.9;
     box-shadow: 0 14px 22px -18px rgb(17 19 90 / 0.55);

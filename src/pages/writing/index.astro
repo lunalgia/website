@@ -27,8 +27,8 @@ const one = (k: string) => WRITING_KINDS[k as keyof typeof WRITING_KINDS].label.
       <a href="/rss.xml">(rss ↗)</a>
     </nav>
     <p class="wh__lede">
-      Essays, notes and a journal. Essays are finished and argued to the end; notes are thinking out loud; the
-      journal is days as they happened.
+      Essays, notes and a journal. Essays are finished, expository (if technical) or non-technical. Notes are a
+      little more technical, and the journal is a digital diary of sorts.
     </p>
   </header>
 
@@ -39,7 +39,7 @@ const one = (k: string) => WRITING_KINDS[k as keyof typeof WRITING_KINDS].label.
           latest.data.image ? (
             <Image src={latest.data.image} alt="" widths={[700, 1100, 1500]} sizes="(min-width: 900px) 52vw, 92vw" class="feat__img" loading="eager" />
           ) : (
-            // no picture of its own: the pale lily on the deep lavender of the Writings panel
+            // fallback image: the pale lily
             <span class="feat__img feat__lily">
               <Image src={lilyPale} alt="" widths={[600, 1000, 1334]} sizes="(min-width: 900px) 46vw, 82vw" loading="eager" />
             </span>

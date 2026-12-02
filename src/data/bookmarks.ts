@@ -4,7 +4,7 @@
 // several, or search). Add a tag by using it; it shows up as a filter by itself.
 // Videos are grouped by topic; their titles and thumbnails come from YouTube at
 // build time, so a bare link is enough.
-// Pictures go in a loose field you drag about: drop the file in src/assets/pinboard and add
+// Pictures appear in the draggable field on the page: drop the file in src/assets/pinboard and add
 // its name here. A caption and a link are optional; newest at the top is fine.
 export interface Quote { text: string; by?: string }
 export interface Article { title: string; href: string; tags: string[]; note?: string }

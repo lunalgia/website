@@ -1,9 +1,9 @@
 ---
 import Flip from '@/components/Flip.astro'
 /**
- * Board 2: Writings. A "garden" in the henry.codes sense: the three kinds of
- * writing, each with a faint description; hovering a kind opens its latest
- * pieces. Positions are in board units (1920 wide).
+ * Home section 2: Writings. The three kinds of writing with a short description
+ * each; hovering a kind shows its latest pieces. Positions are in board units
+ * (1920 wide).
  */
 import { Image } from 'astro:assets'
 import { WRITING_KINDS } from '@/content.config'
@@ -61,7 +61,6 @@ const letters = [
   </h2>
 
   <div class="garden">
-    <p class="meta garden__meta">the garden · sorted by how finished it is</p>
     <ul class="garden__rows" role="list">
       {
         kinds.map((k, i) => (
@@ -83,7 +82,7 @@ const letters = [
                 ))}
                 {k.items.length < 2 && (
                   <li class="garden__ghost">
-                    <span class="garden__entry">the next one goes here</span>
+                    <span class="garden__entry">nothing yet</span>
                     <span class="garden__date">— · — · —</span>
                   </li>
                 )}
@@ -106,7 +105,7 @@ const letters = [
   gsap.registerPlugin(ScrollTrigger)
 
   /**
-   * The lily develops out of an ordered dither, like a print in a tray.
+   * The lily fades in through an ordered dither.
    *
    * Each pixel gets a threshold (4×4 Bayer, a little noise, a top-to-bottom
    * bias) and appears once the reveal passes it. The thresholds are worked out
@@ -158,7 +157,7 @@ const letters = [
       )
       .catch(() => null)
     if (!bitmap) return null
-    // a real pause, not one forced into the middle of a scroll
+    // wait for an idle moment rather than interrupting a scroll
     await new Promise<void>((r) => whenIdle(r, 3000))
     canvas.width = W
     canvas.height = h
@@ -241,8 +240,8 @@ const letters = [
   }
 
   /**
-   * The lens: under the cursor the watermark gives way to the inked lily,
-   * inside a hard-edged circle with a hairline ring. The lens lives in screen
+   * Lens: a circle under the cursor shows the full lily instead of the watermark,
+   * with a thin ring. The lens lives in screen
    * coordinates and is redrawn every frame while open, so it stays under a
    * still cursor while the page (and the lily's slower parallax) scrolls past.
    */
@@ -358,7 +357,7 @@ const letters = [
     gsap.set(title, { opacity: 0, y: 40 })
     gsap.set(wm.querySelector('img'), { opacity: 0 })
     const plan = prepare(wm)
-    gsap.set('.garden__meta, .garden__row, .writings__all, .writings__count', { opacity: 0, y: 18 })
+    gsap.set('.garden__row, .writings__all, .writings__count', { opacity: 0, y: 18 })
 
     ScrollTrigger.create({
       trigger: root,
@@ -370,14 +369,14 @@ const letters = [
         tl.to(title, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.05 }, 0.25)
         tl.call(() => develop(wm, plan), [], 0.5)
         tl.to(
-          '.garden__meta, .garden__row, .writings__all, .writings__count',
+          '.garden__row, .writings__all, .writings__count',
           { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 },
           0.6,
         )
       },
     })
 
-    // the lily drifts a touch slower than the page
+    // lily parallax
     gsap.fromTo(
       lily,
       { yPercent: 6 },
@@ -477,9 +476,6 @@ const letters = [
     pointer-events: none;
   }
 
-  .garden__meta {
-    color: var(--lavender);
-  }
   .garden__rows {
     border-bottom: 1px solid rgb(160 149 201 / 0.35);
   }
@@ -614,9 +610,6 @@ const letters = [
       width: 72%;
       margin: 0.5rem 0 1.5rem;
     }
-    .garden__meta {
-      margin-bottom: 1rem;
-    }
     .writings__all {
       display: inline-block;
       margin-top: 2rem;
@@ -652,10 +645,6 @@ const letters = [
       top: calc(352 * var(--u));
       width: calc(1000 * var(--u));
       font-size: calc(20 * var(--u));
-    }
-    .garden__meta {
-      font-size: calc(15 * var(--u));
-      margin-bottom: calc(26 * var(--u));
     }
     .garden__head {
       padding-block: calc(20 * var(--u)) calc(22 * var(--u));

@@ -44,7 +44,7 @@ const chars = (s: string) => [...s].map((c) => (c === ' ' ? ' ' : c))
     transform: rotateX(-90deg);
     opacity: 0;
   }
-  /* turned: the first word tips away over the top, the second comes up */
+  /* flipped state: first word rotates out, second rotates in */
   .flip:hover .flip__w--from .flip__c,
   .flip:focus-visible .flip__w--from .flip__c,
   :global(:is(a, button, [data-flip-host]):is(:hover, :focus-visible)) .flip__w--from .flip__c {

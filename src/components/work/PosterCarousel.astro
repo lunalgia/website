@@ -177,7 +177,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
     const release = () => {
       if (!dragging) return
       dragging = false
-      // a flick carries on a little
+      // momentum after release
       go(Math.round(target - (v * 160) / unit()))
     }
     stage.addEventListener('pointerup', release)
@@ -195,7 +195,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       box.querySelector('img')!.src = img.dataset.full!
       box.querySelector('img')!.alt = img.alt
       box.showModal()
-      // the page stays where it is underneath
+      // lock page scroll while open
       ;(window as any).__lenis?.stop()
     })
     box.addEventListener('click', () => box.close())

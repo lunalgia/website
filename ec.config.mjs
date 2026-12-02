@@ -1,6 +1,6 @@
 // @ts-check
 // Expressive Code: frames, copy button, line markers, diffs, collapsible ranges
-// and line numbers, themed in the site's own inks so code sits on the paper.
+// and line numbers, themed in the site's colours.
 import { defineEcConfig, ExpressiveCodeTheme } from 'astro-expressive-code'
 import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections'
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'

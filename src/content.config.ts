@@ -4,9 +4,9 @@ import { z } from 'astro/zod'
 
 /** The three kinds of writing, in order of how finished they are. */
 export const WRITING_KINDS = {
-  essay: { label: 'Essays', blurb: 'long, finished pieces' },
-  note: { label: 'Notes', blurb: 'academic, expository articles' },
-  journal: { label: 'Journal', blurb: 'days as they happened' },
+  essay: { label: 'Essays', blurb: 'longer pieces' },
+  note: { label: 'Notes', blurb: 'academic notes' },
+  journal: { label: 'Journal', blurb: 'diary entries' },
 } as const
 
 const writing = defineCollection({

@@ -234,10 +234,9 @@
   .ax__text .math-display {
     margin: 1.2rem 0;
   }
-  /* parentheticals a step quieter than the sentence (src/lib/markdown/parentheticals.mjs) */
+  /* parentheticals in a lighter colour (src/lib/markdown/parentheticals.mjs) */
   .ax__text [data-parenthetical] {
-    /* the same ink, lighter: a quieter voice rather than a different one.
-       ≈ #444887, 3.1:1 on lavender (main text is 6.2:1) */
+    /* same colour, lighter: ≈ #444887, 3.1:1 on lavender (main text is 6.2:1) */
     color: color-mix(in oklab, var(--ink) 60%, var(--bg));
   }
 
@@ -924,7 +923,7 @@
   .ax__text .math-display {
     overflow: visible;
   }
-  /* "show answer" means nothing on paper */
+  /* hide "show answer" buttons in print */
   .env__ans summary {
     border-bottom: 0;
     opacity: 1 !important;
@@ -1005,10 +1004,9 @@
 
 /* Expressive Code ships unlayered CSS (with all: revert inside its blocks),
    so these overrides sit outside the layers to win */
-  /* a code block is a sheet of slightly lighter paper in a hairline frame, its
-     file name (or "terminal") and the copy button sitting on the top edge as
-     labels, like the frame labels elsewhere on the site; Expressive Code
-     (ec.config.mjs) does the highlighting, markers and folding inside */
+  /* code block: lighter background in a thin frame, with the file name (or "terminal")
+       and copy button as labels on the top edge, like frame labels elsewhere; Expressive
+       Code (ec.config.mjs) handles highlighting, markers and folding */
   .ax__text .expressive-code {
     position: relative;
     margin: 2.2rem 0 2.2rem;
@@ -1063,9 +1061,8 @@
   .ax__text .expressive-code .frame.is-terminal .title:empty::before {
     content: 'terminal';
   }
-  /* a terminal is the dark one: deep ink with pale type, a faint prompt
-     before each line, the command a shade brighter than its arguments, and a
-     cursor waiting after the last line */
+  /* terminal blocks: dark background, light text, a faint prompt per line, the
+       command slightly brighter than its arguments, and a cursor after the last line */
   .ax__text .expressive-code:has(.frame.is-terminal) {
     border-color: #2a2d8a;
     background: #3a3d9c; /* ultramarine eased toward the lavender */
