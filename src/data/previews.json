@@ -386,6 +386,15 @@
     "h": 828,
     "taken": "2026-11-23"
   },
+  "/uni/CS/Year 1/Sem 1/Intro_Prog/Tests/Midsem makeup.pdf": {
+    "kind": "pdf",
+    "title": "Introduction to Programming: Mid-semester Make-up Examination Part A",
+    "pages": 2,
+    "image": "/previews/dcdcaf3cde65.webp",
+    "w": 640,
+    "h": 828,
+    "taken": "2026-12-02"
+  },
   "/uni/CS/Year 1/Sem 1/Intro_Prog/Tests/Midsem.pdf": {
     "kind": "pdf",
     "title": "Introduction to Programming: Mid-semester Examination",
@@ -403,6 +412,15 @@
     "w": 640,
     "h": 908,
     "taken": "2026-10-10"
+  },
+  "/uni/Humanities/Year 1/Sem 1/Empowerment with English/Empowerment with English - Weeks 8-10 (print).pdf": {
+    "kind": "pdf",
+    "title": "Empowerment with English: Weeks 8 to 10",
+    "pages": 9,
+    "image": "/previews/a5e7948d25ee.webp",
+    "w": 640,
+    "h": 905,
+    "taken": "2026-12-02"
   },
   "/uni/Humanities/Year 1/Sem 1/Empowerment with English/Moodle/02 11 August - 17 August/phonetic symbols.pdf": {
     "kind": "pdf",
@@ -520,6 +538,15 @@
     "w": 640,
     "h": 905,
     "taken": "2026-10-26"
+  },
+  "/uni/Humanities/Year 1/Sem 1/Empowerment with English/Tests/Endsem.pdf": {
+    "kind": "pdf",
+    "title": "Empowerment with English: End-semester Examination",
+    "pages": 2,
+    "image": "/previews/751e803636e3.webp",
+    "w": 640,
+    "h": 905,
+    "taken": "2026-12-02"
   },
   "/uni/Humanities/Year 1/Sem 1/Empowerment with English/Tests/Midsem.pdf": {
     "kind": "pdf",
@@ -917,6 +944,15 @@
     "h": 828,
     "taken": "2026-11-14"
   },
+  "/uni/Math/Year 1/Sem 1/Algebra 1/Notes/main.pdf": {
+    "kind": "pdf",
+    "title": "Algebra 1",
+    "pages": 93,
+    "image": "/previews/41d41b1172e7.webp",
+    "w": 640,
+    "h": 792,
+    "taken": "2026-12-02"
+  },
   "/uni/Math/Year 1/Sem 1/Algebra 1/Quizzes/Quiz 0 (practice).pdf": {
     "kind": "pdf",
     "title": "Practice Quiz",
@@ -988,6 +1024,15 @@
     "w": 640,
     "h": 905,
     "taken": "2026-11-16"
+  },
+  "/uni/Math/Year 1/Sem 1/Algebra 1/Tests/Final Exam.pdf": {
+    "kind": "pdf",
+    "title": "Final Exam",
+    "pages": 3,
+    "image": "/previews/7f0eae3e04c8.webp",
+    "w": 640,
+    "h": 905,
+    "taken": "2026-12-02"
   },
   "/uni/Math/Year 1/Sem 1/Algebra 1/Tests/Practice - 2025 Test 1/Test 1 (2025) solutions.pdf": {
     "kind": "pdf",
@@ -1249,6 +1294,15 @@
     "w": 640,
     "h": 905,
     "taken": "2026-11-18"
+  },
+  "/uni/Math/Year 1/Sem 1/Analysis 1/Tests/Endsem.pdf": {
+    "kind": "pdf",
+    "title": "Analysis 1: Aug–Nov 2026",
+    "pages": 1,
+    "image": "/previews/b76b1ac0b48a.webp",
+    "w": 640,
+    "h": 905,
+    "taken": "2026-12-02"
   },
   "/uni/Math/Year 1/Sem 1/Analysis 1/Tests/Midsem (corrected).pdf": {
     "kind": "pdf",
