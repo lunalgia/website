@@ -7,7 +7,7 @@ label: 'lilian'
 # the big italic word above the paragraph
 word: 'lunalgia'
 # the small line under the paragraph; {year} becomes the current year
-credit: '© {year} lilian · set in instrument serif, eb garamond, louise & dindong'
+credit: '© {year} lilian'
 # the large misty word at the very bottom
 mark: 'jardin de lys'
 
@@ -19,7 +19,7 @@ headings:
 elsewhere:
   - label: 'github'
     href: 'https://github.com/lunalgia'
-  - label: 'bluseky'
+  - label: 'bluesky'
     href: 'https://bsky.app/profile/lunalgia.me'
   - label: 'email'
     href: 'mailto:lilian@lunalgia.me'

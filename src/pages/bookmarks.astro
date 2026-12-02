@@ -184,7 +184,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       picked.size ? url.searchParams.set('tag', [...picked].join(',')) : url.searchParams.delete('tag')
       history.replaceState(history.state, '', url)
     }
-    // rows glide to their new places where the browser can do it
+    // animate row reordering with view transitions where supported
     const update = () => {
       const d = document as any
       if (d.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.startViewTransition(apply)
@@ -364,7 +364,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
     font: italic 400 clamp(1.25rem, 1.6vw, 1.45rem) / 1.3 var(--font-display);
     text-wrap: pretty;
   }
-  /* the speaker: DINdong, large enough to hold its own against the quote */
+  /* quote attribution */
   .q cite {
     display: flex;
     align-items: center;
@@ -548,7 +548,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       scale 0.7s var(--ease-out),
       filter 0.5s;
   }
-  /* a lavender veil that lifts on hover */
+  /* lavender overlay, removed on hover */
   .vc__thumb::after {
     content: '';
     position: absolute;

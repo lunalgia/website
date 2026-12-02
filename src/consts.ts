@@ -8,7 +8,7 @@ export const SITE = {
   discord: 'lunalgia',
 }
 
-/** Every room of the house, in footer order. */
+/** Site sections, in footer order. */
 export const NAV = [
   { href: '/about', label: 'about' },
   { href: '/writing', label: 'writings' },

@@ -21,7 +21,7 @@ export async function getStaticPaths() {
       params: { id: post.id },
       props: { post, newer: posts[i - 1], older: posts[i + 1] },
     })),
-    // unlisted pieces stand alone: no newer/older links in or out
+    // unlisted pieces get no newer/older links and aren't linked from others
     ...unlisted.map((post) => ({ params: { id: post.id }, props: { post, newer: undefined, older: undefined } })),
   ]
 }

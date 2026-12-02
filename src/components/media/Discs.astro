@@ -1,12 +1,12 @@
 ---
 /**
- * A few films as discs, after Ravi Klaassens' A24 library: a row of them on
- * a rising line, the one you are on in the middle, turned to you and lifted.
- * The discs are drawn by three.js (src/scripts/discs.ts), loaded once the page
- * goes quiet or the row comes near; without WebGL, or with reduced motion, they
- * lie flat in a row. Under the disc, where A24 quotes critics: your score as stars, and a
- * line of your own (`pull:` in the film's frontmatter). The scene says where
- * the disc ends (--below), so the words always start under it.
+ * Film disc carousel (after Ravi Klaassens' A24 library): a row of discs on a
+ * rising line, with the current one centred, facing forward and raised. Rendered
+ * with three.js (src/scripts/discs.ts), loaded when the page is idle or the row
+ * is near; without WebGL or with reduced motion they're a flat row. Below the
+ * disc: the score as stars and a one-line quote (`pull:` in the film's
+ * frontmatter). The scene sets --below to where the disc ends, so the text
+ * always starts under it.
  */
 import Entry from './Entry.astro'
 import Flip from '@/components/Flip.astro'
@@ -67,8 +67,8 @@ const discs = items.map((f) => ({
         ))
       }
     </ol>
-    {/* one box whose slots hold every film's value in the same place, so each slot is as tall
-         as its longest entry and nothing moves when the film changes: only the words turn over */}
+    {/* every film's value for a slot shares one grid cell, so each slot is as tall as its
+       longest entry and only the text changes */}
     <div class="dk__side">
       <p class="dk__name dk__slot">
         {
@@ -199,7 +199,7 @@ const discs = items.map((f) => ({
     /** the film in front */
     let a = 0
     let scene: { to(pos: number, keyed?: boolean): void; flip(): void; slide(px: number): void; away(): void; dispose(): void } | null = null
-    /** the text moves as one sweep: out from the foot of the page to the top, then back in from the top to the foot */
+    /** text animation: out from bottom to top, then back in from top to bottom */
     const swap = (list: HTMLElement[]) =>
       list.forEach((el) => {
         const was = el.dataset.state
@@ -251,7 +251,7 @@ const discs = items.map((f) => ({
       show(Math.max(0, Math.min(last, Math.round(pos))))
       scene?.to(pos)
     }
-    /** let go between two films: on to the nearer one, in the same movement */
+    /** on release, snap to the nearest film */
     let settleTimer = 0
     const settle = (after = 0) => {
       clearTimeout(settleTimer)
@@ -271,7 +271,7 @@ const discs = items.map((f) => ({
       showOpen(false)
       stage.focus({ preventScroll: true })
     })
-    // what happens in the details stays there: it is not a drag or a click on a disc
+    // ignore pointer events inside the details panel
     for (const type of ['pointerdown', 'pointerup', 'pointermove', 'wheel']) open.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
     open.addEventListener('pointerenter', () => scene?.away())
     const onResize = () => isOpen() && showOpen(true)
@@ -295,8 +295,8 @@ const discs = items.map((f) => ({
     }
     addEventListener('keydown', onKey)
     document.addEventListener('astro:before-swap', () => removeEventListener('keydown', onKey), { once: true })
-    // sideways scrolling (a trackpad swipe, or shift and the wheel) moves the row as you go;
-    // scrolling down always moves the page, so the row never traps you
+    // horizontal scroll (trackpad swipe or shift+wheel) moves the row; vertical
+    // scroll always scrolls the page
     stage.addEventListener(
       'wheel',
       (e) => {
@@ -312,7 +312,7 @@ const discs = items.map((f) => ({
       },
       { passive: false },
     )
-    // dragging: the row follows the pointer, and a flick carries on
+    // drag with momentum
     const filmPx = () => Math.max(160, stage.clientWidth * 0.3)
     let drag: { x: number; y: number; p: number; v: number; t: number; on: boolean } | null = null
     stage.addEventListener('pointerdown', (e) => {
@@ -342,7 +342,7 @@ const discs = items.map((f) => ({
       drag = null
       stage.classList.remove('is-dragging')
       if (!was.on) return
-      // a flick carries on in its direction, by as many films as it was fast
+      // momentum: advance by a number of films proportional to flick speed
       const fling = Math.max(-3, Math.min(3, was.v * 260))
       step(Math.round(pos + fling))
     }
@@ -352,8 +352,8 @@ const discs = items.map((f) => ({
     stage.addEventListener('click', (e) => stage.classList.contains('is-dragging') && e.stopPropagation(), true)
 
     if (still || !canGL()) return root.classList.remove('is-coming')
-    // three.js comes down once the page has gone quiet, or at once if the row is already near,
-    // so that it is usually ready before you reach it. The discs turn in when they come into view
+    // load three.js when the page is idle, or immediately if the row is near, so it's
+    // usually ready in time. The discs animate in when they enter the viewport
     let gone = false
     let begun = false
     const begin = async () => {
@@ -376,7 +376,7 @@ const discs = items.map((f) => ({
         root.classList.add('is-3d')
         scene.to(pos)
       } finally {
-        // whatever happened, stop holding the page back: if three.js never came, the flat row shows
+        // always release the hidden state: if three.js failed to load, the flat row shows
         root.classList.remove('is-coming')
       }
     }
@@ -395,7 +395,7 @@ const discs = items.map((f) => ({
       { once: true },
     )
   }
-  // the site swaps pages without reloading, so set up on every arrival, not once
+  // run on every astro:page-load (client-side navigation)
   document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.dk').forEach(setup))
 </script>
 
@@ -413,7 +413,7 @@ const discs = items.map((f) => ({
   .dk {
     /* where the site header and the section bar end, so the section fits the screen under them */
     --pin-top: 5.6rem;
-    /* the height of the "Selected" bar, which the stage rises behind */
+    /* height of the "Selected" bar */
     --bar: 2.8rem;
   }
   /* the arrows sit by the name, clear of the discs, which pass over the rule */
@@ -457,7 +457,7 @@ const discs = items.map((f) => ({
     width: 100%;
     height: 100%;
   }
-  /* the discs lying flat: the one you are on in the middle, the rest along a line */
+  /* fallback flat row, current disc centred */
   .dk__flat {
     --s: min(58%, 26rem);
     list-style: none;
@@ -492,7 +492,7 @@ const discs = items.map((f) => ({
     overflow: hidden;
     cursor: pointer;
     background: var(--c);
-    /* the clear hub and its hole */
+    /* centre hub and hole */
     mask: radial-gradient(circle, transparent 9.9%, #000 10.2%);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
   }
@@ -518,8 +518,7 @@ const discs = items.map((f) => ({
     opacity: 0;
     pointer-events: none;
   }
-  /* while three.js is on its way the stage stays empty: no flat row, and no words, which
-     do not yet know where the disc ends */
+  /* while three.js loads, hide the flat row and the text (which needs --below) */
   .dk.is-coming .dk__flat,
   .dk.is-coming .dk__under {
     visibility: hidden;
@@ -544,9 +543,8 @@ const discs = items.map((f) => ({
   .dk__part[data-state='off'] {
     visibility: hidden;
   }
-  /* all the text is one sweep, in order: --k and --o count down the page, from the name to the
-     button. It leaves from the foot upward, 32 ms a line, and comes back from the top downward,
-     70 ms a line, once the discs have arrived */
+  /* text stagger: --k and --o are line indices from the top. Out bottom-up at 32 ms
+       per line, back in top-down at 70 ms per line once the discs arrive */
   .dk__ln {
     transition:
       translate 0.6s var(--ease-out),
@@ -566,8 +564,7 @@ const discs = items.map((f) => ({
     opacity: 0;
     transition: none;
   }
-  /* the name and the quote turn over letter by letter, as the crate's titles do: the old
-     one tips away over the top, the new one comes up from below as the disc arrives */
+  /* per-letter flip of the name and quote, as in Crate */
   .dk__flip {
     perspective: 600px;
   }
@@ -604,7 +601,7 @@ const discs = items.map((f) => ({
     transition: none;
   }
   .dk__name {
-    /* names rest on the rule, however many lines the longest one takes */
+    /* names bottom-aligned on the rule */
     align-items: end;
     margin: 0;
     padding-bottom: 0.5rem;
@@ -643,13 +640,13 @@ const discs = items.map((f) => ({
     align-items: flex-end;
     text-align: right;
   }
-  /* the score and your words, starting just under the disc in front (where the scene says it ends) */
+  /* score and quote, just under the current disc (--below) */
   .dk__under {
     position: absolute;
     left: 50%;
     top: calc(var(--below, 80%) + 0.4rem);
     z-index: 2;
-    /* the words stay under the disc as the row slides aside */
+    /* text follows the disc when the row shifts */
     translate: calc(-50% - var(--shift, 0px)) 0;
     display: grid;
     width: min(24rem, 86%);
@@ -669,7 +666,7 @@ const discs = items.map((f) => ({
   .dk__say > * {
     margin: 0;
   }
-  /* the score as five stars, filled to it */
+  /* five-star score */
   .dk__stars {
     font-size: 0.78rem;
     letter-spacing: 0.1em;
@@ -693,7 +690,7 @@ const discs = items.map((f) => ({
   .dk__say .dk__acts {
     margin-top: 0.45rem;
   }
-  /* what you can do with the film, as buttons: details, and the review when there is one */
+  /* buttons: details, and the review if there is one */
   .dk__acts {
     display: flex;
     flex-wrap: wrap;
@@ -784,7 +781,7 @@ const discs = items.map((f) => ({
       translate 0.65s var(--ease-out),
       visibility 0s;
   }
-  /* its lines rise in after it, one after another */
+  /* lines fade in, staggered */
   .dk__open :global(.en__text > *) {
     opacity: 0;
     translate: 0 0.7rem;
@@ -865,7 +862,7 @@ const discs = items.map((f) => ({
     .dk__flat {
       --s: 64%;
     }
-    /* every film's name in the same place at the top, over one another */
+    /* all film names stacked in the same spot */
     .dk__side {
       top: calc(var(--bar) + 0.6rem);
       left: 0;
@@ -880,7 +877,7 @@ const discs = items.map((f) => ({
       text-align: center;
     }
   }
-  /* the keys mean nothing on a touch screen; a swipe is enough */
+  /* hide keyboard hints on touch screens */
   @media (hover: none) {
     .dk__hint {
       display: none;

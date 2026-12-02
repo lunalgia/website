@@ -222,7 +222,7 @@ const kicker = [d.folder?.split('/')[0], ...d.tags.slice(1), [sem, d.year].filte
     margin: 0.8rem 0 1.2rem;
     font: italic 400 clamp(3rem, 7vw, 6.4rem) / 0.95 var(--font-display);
   }
-  /* the description: one column under the title, like the review pages */
+  /* the description: one column under the title */
   .cb {
     display: block !important;
     max-width: 44rem;
@@ -236,7 +236,7 @@ const kicker = [d.folder?.split('/')[0], ...d.tags.slice(1), [sem, d.year].filte
   .cb :global(> p) {
     font: 1.22rem/1.6 var(--font-body);
   }
-  /* jump links: the page is long on a phone */
+  /* jump links, for long pages on phones */
   .ch__jump {
     display: flex;
     flex-wrap: wrap;
@@ -260,7 +260,7 @@ const kicker = [d.folder?.split('/')[0], ...d.tags.slice(1), [sem, d.year].filte
   .ch__jump a:hover {
     background: color-mix(in oklab, var(--ultramarine) 10%, transparent);
   }
-  /* the count: same face as the label, set off by a hairline */
+  /* the count */
   .ch__jump span {
     padding-left: 0.6rem;
     border-left: 1px solid color-mix(in oklab, var(--ultramarine) 45%, transparent);

@@ -1,7 +1,7 @@
 /**
- * The pressing of a record, as shares of its radius and SVG paths for a viewBox
- * of -500 -500 1000 1000. The grooves themselves are a printed pattern (see
- * Crate.astro); here are the clear gaps between tracks, the run-out and the rim.
+ * Record geometry, as fractions of the radius and SVG paths for a viewBox of
+ * -500 -500 1000 1000. The grooves themselves are a raster pattern (see
+ * Crate.astro); this file has the gaps between tracks, the run-out and the rim.
  */
 export const INNER = 262
 export const OUTER = 484
@@ -12,9 +12,8 @@ const ring = (r: number) => {
 }
 
 /**
- * A gap at the end of every track but the last, the bands a little uneven as
- * tracks are. Seeded by the title, so a record is the same on the server and in
- * the browser.
+ * A gap after every track but the last, with slightly uneven band widths.
+ * Seeded by the title, so the server and the browser draw the same record.
  */
 export const trackGaps = (title: string, tracks: number) => {
   let seed = title.length * 7 + tracks
@@ -39,6 +38,6 @@ export const rims = `${ring(498)}${ring(492)}${ring(204)}`
 const FROM = INNER - 2
 const TO = 216
 export const runOut = ring(FROM) + ring(TO)
-/** the line the matrix number is scratched along, in the middle of the run-out */
+/** path for the matrix number text, in the middle of the run-out */
 const MATRIX = 232
 export const matrixLine = `M${MATRIX} 0A${MATRIX} ${MATRIX} 0 1 1-${MATRIX} 0`

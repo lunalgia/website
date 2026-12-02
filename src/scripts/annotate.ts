@@ -25,7 +25,7 @@ const rng = (key: string) => {
 
 type Pt = [number, number]
 const line = (pts: Pt[]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
-/** a stroke from a to b that sags a little, like a hand pulling a pen */
+/** a slightly curved stroke from a to b */
 const stroke = (r: () => number, a: Pt, b: Pt, wobble = 1.6) => {
   const mx = (a[0] + b[0]) / 2 + (r() - 0.5) * wobble * 4
   const my = (a[1] + b[1]) / 2 + (r() - 0.5) * wobble * 2

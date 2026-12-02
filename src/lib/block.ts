@@ -59,9 +59,9 @@ const WEAVE = 0.66
 const STEPS = 24
 
 /**
- * The ribbon: out from between the pages at the tail, down over them and onto the page.
- * One even width all the way, cut to a swallowtail, with the weave's two lines along it.
- * `sway` is how far it leans, about -1 to 1.
+ * The bookmark ribbon: comes out from between the pages at the bottom and hangs
+ * over the edge. Constant width, swallowtail end, two lines along it for the
+ * weave. `sway` is how far it leans, about -1 to 1.
  */
 export const ribbonOf = (p0: Point, sway = 0) => {
   const p1: Point = [p0[0] - 6, p0[1] + 42]

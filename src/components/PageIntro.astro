@@ -1,8 +1,8 @@
 ---
 /**
- * The framed title card, after henry.codes' "A website to destroy all websites":
- * a hairline frame with labels sitting on it, a picture in the centre column,
- * and an enormous title laid across the picture. With `invert`, the part of the
+ * Framed title card (after henry.codes' "A website to destroy all websites"):
+ * a thin frame with labels on it, a picture in the centre column, and a large
+ * title over the picture. With `invert`, the part of the
  * title that crosses the picture turns pale so it reads against dark images.
  */
 import { Image } from 'astro:assets'
@@ -94,7 +94,7 @@ const subs = Array.isArray(subtitle) ? subtitle : subtitle ? [subtitle] : []
     font-style: italic;
   }
 
-  /* without a picture the title simply owns the frame */
+  /* no picture: title fills the frame */
   .intro:not(.intro--image) {
     min-height: min(78svh, 46rem);
     display: grid;
@@ -127,7 +127,7 @@ const subs = Array.isArray(subtitle) ? subtitle : subtitle ? [subtitle] : []
     .intro:not(.intro--image) .intro__title {
       font-size: clamp(5rem, 9.5vw, 10rem);
     }
-    /* the slice of title that crosses the picture goes pale */
+    /* lighter title where it overlaps the picture */
     .intro--invert .intro__title {
       --col: calc((100% - 15rem) / 16);
       --l: calc(5 * (var(--col) + 1rem));

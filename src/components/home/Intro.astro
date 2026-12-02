@@ -1,16 +1,14 @@
 ---
 /**
- * Board 4: Lilian's two paragraphs, set as a short letter after henry.codes'
- * "letter from the editor": centred EB Garamond inside an inset frame, with a
+ * Home section 4: the intro paragraphs as a short letter (after henry.codes'
+ * "letter from the editor"): centred EB Garamond in an inset frame, with a
  * DINdong label on the top edge and the same label upside down on the bottom.
- * Lines rise into place, one after another, as the panel comes into view.
  */
 const label = "A FEW WORDS, BEFORE YOU WANDER";
 ---
 
 <section class="letter board" aria-labelledby="letter-label">
     <div class="panel"></div>
-    <!-- the hero's frame, redrawn: a rectangle starting at the top centre, under the label -->
     <svg class="letter__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M50 0H100V100H0V0Z" pathLength="1000" vector-effect="non-scaling-stroke" />
     </svg>
@@ -54,12 +52,11 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
 
 <script>
     /**
-     * The reveal: the inner frame opens from the centre, the labels settle, then
-     * the letter's lines rise into place one after another. Only transform and
-     * opacity move, so it runs on the compositor (the old version split the text
-     * with SplitText and animated a clip-path, which stuttered). The lines are the
-     * hand-set ones (.ln) on wide screens and the paragraphs on narrow ones.
-     * Armed by JS only, so without it, or with reduced motion, all is in place.
+     * Animation: the inner frame draws out from the centre, then the labels and the
+     * lines fade up in turn. Only transform and opacity are animated, so it runs on
+     * the compositor (the old SplitText + clip-path version stuttered). Lines are the
+     * hand-set .ln spans on wide screens and the paragraphs on narrow ones. Armed by
+     * JS only; without it, or with reduced motion, everything is shown statically.
      */
     import { afterIntro } from "@/scripts/after-intro";
 
@@ -69,8 +66,8 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
         root.dataset.ready = "1";
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        // the outline in real pixels, so its dashes measure true: the drawing grows
-        // from the top centre both ways, like the hero's frame
+        // outline in real pixels so dash lengths are accurate; it draws outward from the
+        // top centre, like the hero frame
         const svg = root.querySelector<SVGSVGElement>(".letter__frame");
         const path = svg?.querySelector("path");
         if (svg && path) {
@@ -145,8 +142,7 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
         stroke-linejoin: miter;
     }
 
-    /* the reveal (see the script): the outline grows both ways from the label,
-       as the hero's does, then the label, then the lines one after another */
+    /* animation states (see the script) */
     .letter.is-armed .letter__frame path {
         stroke-dasharray: 0 var(--L) 0 0;
     }

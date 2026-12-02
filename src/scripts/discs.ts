@@ -1,19 +1,18 @@
 /**
- * The film discs, in three.js (see src/components/media/Discs.astro).
+ * The film discs, rendered with three.js (see src/components/media/Discs.astro).
  *
- * Every disc is printed to one template, so the row reads as a set: the art to
- * the edge (covers/<id>.disc.*, or the poster until there is some), the title
- * in Instrument Serif over a soft darkening at its foot, the collection number
- * under it, and the credits round the bottom edge. Round the print, the
- * pressing of a real disc: a clear ridged edge, the mirrored ring, a clear
- * stacking zone and the hub. The back is the silver data side.
+ * Every disc uses one template: art to the edge (covers/<id>.disc.*, or the
+ * poster as a fallback), the title in Instrument Serif over a gradient at the
+ * bottom, the catalogue number under it, and credits along the bottom edge.
+ * Around the print: a clear ridged edge, the mirrored ring, a clear stacking
+ * zone and the hub. The back is the silver data side.
  *
- * The row is measured off the reference, slot by slot: each disc's place, turn
- * and the roll of its label come from SLOTS, read in between as it moves, so
- * the whole row flows along one curve. See the notes on the spring below.
+ * Layout comes from SLOTS (measured from the reference): each disc's position,
+ * rotation and label roll are interpolated between slots as the row moves, so
+ * the row follows one curve. See the spring notes below.
  *
  * mount() returns to(pos), flip() and dispose(); the page calls dispose() before
- * the router swaps it out, which frees every texture, geometry and the context.
+ * client-side navigation, which frees all textures, geometries and the context.
  */
 import LINES from '@/scripts/pen-lines.json'
 import {
@@ -70,8 +69,8 @@ const PRINT = 0.955
 const THICK = 0.03
 const SIZE = 1024
 /**
- * The row, slot by slot, as measured off the reference: what each disc's hole
- * does on screen gives its place and angle. 0 is the disc in front, 1 the next,
+ * Slot positions, measured from the reference (from where each disc's hole is
+ * on screen). 0 is the disc in front, 1 the next,
  * -1 the one before. [slot, x, y, z, pitch, yaw, roll], the camera at the origin.
  */
 const SLOTS: number[][] = [
@@ -98,7 +97,7 @@ const slotAt = (k: number, o: { x: number; y: number; z: number; pitch: number; 
   o.yaw = at(5)
   o.roll = at(6)
 }
-/** the disc in front is a little larger than its slot, and the rest fog toward the page */
+/** the front disc is scaled up slightly; the rest fade toward the page colour */
 const GROW = 0.05
 const FOG = 0.3
 
@@ -121,11 +120,10 @@ const disc = (g: CanvasRenderingContext2D, R: number, r: number) => {
 }
 
 /**
- * The pressing round the print, the same on both sides, drawn as a real disc
- * is made: at the edge a narrow band of clear polycarbonate with a few faint
- * ridges and a bright lip; inside the print the thin mirrored ring where the
- * metal layer stops; then the clear stacking zone, finely ridged, with its
- * raised stacking ring; then the moulded hub, and the hole.
+ * The non-printed parts of the disc (same on both sides): a narrow clear edge
+ * with faint ridges and a bright lip; the thin mirrored ring where the metal
+ * layer stops; the clear, finely ridged stacking zone with its raised ring;
+ * then the hub and the hole.
  */
 const pressing = (g: CanvasRenderingContext2D, R: number) => {
   const band = (r0: number, r1: number, fill: string | CanvasGradient) => {
@@ -174,7 +172,7 @@ const pressing = (g: CanvasRenderingContext2D, R: number) => {
   ring(HOLE + 0.002, 'rgba(90,94,112,0.6)', 2)
 }
 
-/** a sheet of fine grain, so the print reads as ink on a surface rather than a screen */
+/** fine grain texture, so the print looks printed rather than on a screen */
 let grain: HTMLCanvasElement | null = null
 const grainSheet = () => {
   if (grain) return grain
@@ -211,12 +209,12 @@ const arcText = (g: CanvasRenderingContext2D, R: number, text: string, radius: n
 }
 
 /**
- * The printed side, set as a pressed disc is: the art to the edge, the title
- * over a soft darkening at its foot, the number under it and the credits round
- * the bottom, all small and in white, as lettering printed on the picture.
+ * The printed side: art to the edge, the title over a gradient at the bottom,
+ * the catalogue number under it and credits along the bottom edge, all small
+ * and white.
  */
 const label = (it: DiscItem, img: HTMLImageElement | null, c = document.createElement('canvas')) => {
-  // setting the size also wipes a print being done again, now with its art
+  // setting the size also clears the canvas when redrawing with the art
   c.width = c.height = SIZE
   const g = c.getContext('2d')!
   const R = SIZE / 2
@@ -226,8 +224,8 @@ const label = (it: DiscItem, img: HTMLImageElement | null, c = document.createEl
   g.fillStyle = it.color
   g.fillRect(0, 0, SIZE, SIZE)
   if (img) {
-    // art made for the disc fills it from the middle; a poster gives up a square from its upper
-    // part, where the picture usually is, until it has art of its own
+    // disc art fills from the centre; a poster is cropped to a square from its upper
+    // part, where the image usually is
     const w = img.naturalWidth
     const h = img.naturalHeight
     const side = Math.min(w, h)
@@ -318,8 +316,8 @@ const dataSide = () => {
 }
 
 /**
- * A small studio for the discs to reflect: a dark room, so the gloss on the
- * prints shows only its one lamp, a thin strip above to the left.
+ * Environment for reflections: dark, with one thin strip light above left, so
+ * the gloss shows a single highlight.
  */
 const studio = () => {
   const room = new Scene()
@@ -331,13 +329,13 @@ const studio = () => {
     room.add(m)
     return m
   }
-  // placed between the slots' reflections: no disc shows it at rest, one catches it while it travels
+  // positioned so no disc reflects it at rest, only while moving
   lamp(5, 0.35, 2.6, [-5.1, 3, -0.6])
   return room
 }
 
 /**
- * The pen's line: thirty drawings traced frame by frame from Ravi Klaassens' A24
+ * The pen circle: thirty frames traced from Ravi Klaassens' A24
  * library, in the disc's own units (radius 1). Each is a few arcs; each arc is
  * its start in degrees, then its radius and width a point every 2 degrees, the
  * radius as differences, both times 10000. Read here into a point every degree.
@@ -361,8 +359,8 @@ const penDrawings = (LINES as unknown as [number, number[], number[]][][]).map((
 )
 
 export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (i: number) => void }, start = 0) {
-  // the row only waits for the art it will show first, and that not for ever; the rest is
-  // pressed without its art and printed again as the art comes in behind
+  // wait (with a timeout) only for the art shown first; other discs render without
+  // art and are redrawn as it loads
   const onScreen = (i: number) => i - start > -4.4 && i - start < 2.4
   const images = items.map((): HTMLImageElement | null => null)
   let reprint: ((i: number) => void) | null = null
@@ -414,7 +412,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
   const dataMat = mat(
     new MeshPhysicalMaterial({
       map: dataTex,
-      // pale silver of its own, as a disc is in a lit room, with the studio's lamps and the rainbow over it
+      // pale silver base colour, plus environment reflections and the rainbow
       emissive: 0x9a9db0,
       emissiveMap: dataTex,
       metalness: 0.45,
@@ -426,8 +424,8 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
       transparent: true,
     }),
   )
-  // the edge and the bore of the hole: bright and a little brushed; mostly its own pale colour,
-  // since the studio around it is dark and a true mirror would show the dark
+  // edge and hole: bright and slightly rough; mostly base colour, since a true
+  // mirror would only reflect the dark environment
   // the hole's inner wall, seen from inside it
   const wall = mat(new MeshPhysicalMaterial({ color: 0xc9ccd8, emissive: 0x7c7f8e, roughness: 0.4, side: BackSide }))
   const silver = mat(new MeshPhysicalMaterial({ color: 0xe4e6ee, emissive: 0x8a8c9c, metalness: 0.35, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2 }))
@@ -450,7 +448,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
   textures.push(shadowTex)
   const shadowShape = new PlaneGeometry(2.7, 2.7)
   geometries.push(shadowShape)
-  // the page's colour, which the discs away from the front fade toward, as things far off do in a print
+  // page colour, for fading out discs away from the front
   const page = new Color(getComputedStyle(stage).getPropertyValue('--bg').trim() || '#a297cb')
   const discs = items.map((it, i) => {
     const printed = label(it, images[i])
@@ -458,8 +456,8 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
     tex.colorSpace = SRGBColorSpace
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
     textures.push(tex)
-    // the print shows its own colours, as ink on a lit surface does, whatever the studio's
-    // light: mostly from the label itself, a little shading from the lamps, a faint coat on top
+    // the print mostly keeps its own colours regardless of lighting: mostly emissive,
+    // a little shading, a faint clearcoat
     const print = mat(
       new MeshPhysicalMaterial({
         map: tex,
@@ -478,7 +476,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
     )
     const face = new Mesh(front, print)
     face.position.z = THICK / 2
-    // a veil of the page's colour over the print, thicker the further the disc is from the front
+    // page-coloured overlay, stronger the further the disc is from the front
     const fog = new Mesh(front, mat(new MeshBasicMaterial({ color: page, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })))
     fog.position.z = THICK / 2 + 0.002
     const data = new Mesh(back, dataMat)
@@ -487,7 +485,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
     const turn = new Group()
     turn.add(face, fog, data, new Mesh(rim, silver), new Mesh(bore, wall))
     turn.rotation.y = -Math.PI / 2
-    // what the pointer finds: the whole disc, hole and all, though it is never drawn
+    // invisible hit area covering the whole disc, hole included
     const target = new Mesh(hitShape, hitMat)
     const pose = new Group()
     pose.add(turn, target)
@@ -513,7 +511,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
   /** where the row is, and how fast it is moving, in films */
   let pos = 0
   let vel = 0
-  /** the velocity the discs feel, a moment behind the row */
+  /** lagged velocity, used for the discs' swing */
   let lag = 0
   /** the film in front */
   let a = 0
@@ -608,14 +606,13 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
   if (under) ro.observe(under)
 
   /**
-   * The pen, on a flat canvas over the scene so the line stays sharp, traced onto
-   * the plane of the disc in front so it lies on the disc's tilt. It is stop-motion,
-   * as on the reference: a different drawing every tenth of a second, turned to
-   * a new place round the disc. Coming, it shows a fifth of the line, then half,
-   * then nearly all, then all; leaving, the same in reverse. Its weight swells as
-   * it comes and thins back over the next half second. It comes when you hover
-   * the disc in front, or step to one with the keys, and leaves when you move
-   * away or drag the row.
+   * The pen circle, drawn on a 2D canvas over the scene so the line stays sharp,
+   * projected onto the front disc's plane so it follows its tilt. Stop-motion like
+   * the reference: a new frame every 0.1s at a new rotation. Appearing, it shows a
+   * fifth of the line, then half, nearly all, then all; disappearing is the
+   * reverse. The stroke thickens as it appears and thins over the next half
+   * second. Shown when hovering the front disc or stepping to one with the keys;
+   * hidden when the pointer leaves or the row is dragged.
    */
   const penCanvas = document.createElement('canvas')
   penCanvas.className = 'dk__pen'
@@ -643,7 +640,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
         pen.step--
         pen.leaving = true
       }
-      // a drawing not just shown, turned anywhere round the disc
+      // pick a new frame at a random rotation
       pen.next = (pen.next + 1 + Math.floor(Math.random() * (penDrawings.length - 1))) % penDrawings.length
       pen.line = penDrawings[pen.next]
       pen.turn = Math.random() * Math.PI * 2
@@ -693,7 +690,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
     const found = ray.intersectObjects(discs.filter((d) => d.pose.visible).map((d) => d.target))[0]
     return found?.object.parent?.userData.i as number | undefined
   }
-  /** only the disc under the pointer leans, tipping as if the pointer were looking at it */
+  /** only the hovered disc tilts toward the pointer */
   const aimLean = () => {
     discs.forEach((d) => d.leanTo.set(0, 0))
     hovered = undefined
@@ -743,7 +740,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
     if (seen && !frame) frame = requestAnimationFrame(tick)
   })
   io.observe(stage)
-  // the row arrives once, when it comes into view: each disc turns in from edge-on, from the front outward
+  // intro, on first view: each disc rotates in from edge-on, front disc first
   let arrived = 0
   const arrival = new IntersectionObserver(
     ([e]) => {
@@ -756,12 +753,11 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
   arrival.observe(stage)
 
   /**
-   * The row moves on one critically damped spring, timed off the reference
-   * frame by frame: half way in 0.15s, nine-tenths by 0.3s, at rest by 0.5s, no
-   * bounce. Every disc reads its place and angle from where the row is, so they
-   * move as one along the curve. The discs also feel the motion a moment late:
-   * they swing against it and settle over about 0.4s, after the row has stopped,
-   * which is the soft tail on every move. At rest nothing moves at all.
+   * The row moves on one critically damped spring, timed from the reference:
+   * 50% in 0.15s, 90% by 0.3s, at rest by 0.5s, no overshoot. Every disc derives
+   * its position and angle from the row position, so they move together along the
+   * curve. The discs also swing slightly against the motion (from the lagged
+   * velocity) and settle over ~0.4s after the row stops. At rest, nothing animates.
    */
   const OMEGA = 13.5
   const LAG = 0.38
@@ -801,9 +797,9 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
       d.pose.scale.setScalar(1 + GROW * f)
       d.pose.visible = !d.held && k > -4.4 && k < 2.4
       d.pose.updateMatrixWorld()
-      // the rest fog toward the page's colour
+      // non-front discs fade toward the page colour
       ;(d.fog.material as MeshBasicMaterial).opacity = FOG * (1 - f)
-      // the shadow sits behind and a little below the disc, as if it were lifted off the page
+      // shadow slightly behind and below the disc
       d.shade.visible = f > 0.01 && d.pose.visible
       d.shade.position.set(slot.x + 0.1, slot.y - 0.2, slot.z - 0.5)
       d.shade.scale.setScalar(1 + 0.1 * f)
@@ -827,7 +823,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
   frame = requestAnimationFrame(tick)
 
   return {
-    /** move the row to a position, whole or in between; keyed, the pen goes round the film it lands on */
+    /** move the row to a position (whole or fractional); from the keyboard, also show the pen circle on the target */
     to(next: number, keyed = false) {
       if (keyed) pen.keyed = true
       goal = Math.max(-0.35, Math.min(items.length - 1 + 0.35, next))
@@ -844,7 +840,7 @@ export async function mount(stage: HTMLElement, items: DiscItem[], on: { pick: (
     slide(px: number) {
       asideTo = px
     },
-    /** the pointer has gone from the discs, to something over them */
+    /** the pointer left the discs for an element on top of them */
     away: onLeave,
     dispose() {
       reprint = null

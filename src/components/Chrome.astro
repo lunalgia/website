@@ -1,6 +1,6 @@
 ---
 /**
- * The top bar on every page but home: the way back on the left, the sections on
+ * The top bar on every page except home: home link on the left, sections on
  * the right. Wide screens list the sections as DIN labels; below 900px they fold
  * into the three-bar button, whose menu is a small card on tablets and fills the
  * screen on phones, like the home menu.
@@ -127,7 +127,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     color: var(--ultramarine);
     pointer-events: none;
   }
-  /* once something scrolls under it: the page colour, closed by a hairline */
+  /* when scrolled: solid background and a bottom border */
   .chrome::before {
     content: '';
     position: absolute;
@@ -145,7 +145,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     pointer-events: auto;
   }
 
-  /* wide screens: the sections themselves, as labels */
+  /* wide screens: sections as inline links */
   .chrome__links {
     display: none;
     gap: 2.4rem;
@@ -163,7 +163,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     text-underline-offset: 0.5em;
     text-decoration-thickness: 1px;
   }
-  /* hovering rolls the letters over (Flip); the current page keeps a rule under it */
+  /* Flip on hover; underline on the current page */
   .chrome__links a[aria-current='page'] {
     padding-bottom: 0.35em;
     border-bottom: 1px solid currentColor;
@@ -186,8 +186,8 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     text-decoration: none;
     font: 400 1.3rem/1 var(--font-louise);
   }
-  /* optical centring, measured: the middle of Louise's lower case, the arrow and
-     the middle of DIN's capitals all on the bar's centre line */
+  /* vertical alignment tweaks so Louise lowercase, the arrow and DIN capitals
+     line up on the bar's centre line */
   .chrome__home em {
     translate: 0 0.12em;
   }
@@ -201,7 +201,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     font-style: normal;
   }
 
-  /* the home menu's three bars; open, they cross */
+  /* hamburger icon; becomes an X when open */
   .chrome__btn {
     all: unset;
     cursor: pointer;
@@ -248,7 +248,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     rotate: -45deg;
   }
 
-  /* on a framed page, sit on the hairline with a patch of paper, like its labels */
+  /* on framed pages, sit on the frame line with a background patch */
   :global(:root:has(.intro.frame)) .chrome:not(.is-scrolled) :is(.chrome__home, .chrome__btn) {
     background: var(--bg);
   }
@@ -343,7 +343,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
     .cmenu[hidden] {
       display: none;
     }
-    /* the frame, below the bar */
+    /* frame below the bar */
     .cmenu::before {
       content: '';
       position: absolute;

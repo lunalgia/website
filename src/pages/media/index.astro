@@ -1,8 +1,7 @@
 ---
 /**
- * Media, set after real catalogues: books and films as A24-style indexes
- * grouped by year, the books as one giant printed book, a few
- * films as discs, records as one giant record with Numero-style catalogue numbers. Every item is one Markdown
+ * Media: books and films as indexes grouped by year (after A24), a book
+ * carousel, a film disc carousel, and a record carousel with catalogue numbers (after Numero). Every item is one Markdown
  * file in src/content/{books,records,films}; its body is the review, on its own page.
  */
 import Base from '@/layouts/Base.astro'
@@ -13,7 +12,7 @@ import Discs from '@/components/media/Discs.astro'
 import { catalogueItems, pad } from '@/lib/catalogue'
 
 const [books, records, films] = await Promise.all([catalogueItems('books'), catalogueItems('records'), catalogueItems('films')])
-/** films keep their place in the collection as a number, wherever they are shown */
+/** each film's catalogue number, the same wherever it is shown */
 const filmNo = new Map(films.map((f, i) => [f.id, i + 1]))
 /** the ones worth showing as covers: favourites, liked, or scored 90 and up */
 const picks = <T extends { favourite: boolean; liked: boolean; rating?: number }>(list: T[], n: number) =>
@@ -29,7 +28,10 @@ const rooms = [
 <Base title="Media" description="Books, records and films, with reviews.">
   <header class="ah">
     <h1 class="ah__t">Media</h1>
-    <p class="ah__lede">What I read, listen to and watch. Open any cover or row for its details, and the full review from there.</p>
+    <p class="ah__lede">
+      Books, music and films I've gone through. I try to write reviews for them (click on the cover for more details
+      and the reviews). For some recommendations, and my <em>taste</em>, you may enjoy the highlighted ones.
+    </p>
   </header>
   <nav class="ax-bar" aria-label="sections">
     {rooms.map((r) => <a href={`#${r.id}`} data-room={r.id}>{r.label} <sup>{pad(r.n)}</sup></a>)}
@@ -68,8 +70,8 @@ const rooms = [
 </Base>
 
 <script>
-  // the bar marks whichever section holds the middle of the screen; set up on every
-  // arrival, since the site swaps pages without reloading
+  // highlight the section at the middle of the viewport; runs on every astro:page-load
+  // because of client-side navigation
   document.addEventListener('astro:page-load', () => {
     const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.ax-bar a')].map((a) => [a.dataset.room!, a]))
     if (!links.size) return
@@ -106,7 +108,7 @@ const rooms = [
     font: 1.2rem/1.5 var(--font-body);
     color: #11135a;
   }
-  /* the sections, held under the site header while you scroll */
+  /* section bar, sticky under the site header */
   .ax-bar {
     position: sticky;
     top: 3rem;
@@ -135,7 +137,7 @@ const rooms = [
   .ax-bar a[aria-current] {
     color: var(--ultramarine);
   }
-  /* the underline grows in under the section you are in */
+  /* animated underline on the current section */
   .ax-bar a::after {
     content: '';
     position: absolute;
@@ -158,7 +160,7 @@ const rooms = [
   .ax > :global(section) {
     margin-top: clamp(4rem, 8vw, 7rem);
   }
-  /* land section links below the header and the bar */
+  /* scroll offset for anchors: header + bar height */
   .ax > :global(section) {
     scroll-margin-top: 6.5rem;
   }

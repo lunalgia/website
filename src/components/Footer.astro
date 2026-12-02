@@ -1,9 +1,9 @@
 ---
 /**
- * Board 5, compressed: the fog band carries the footer text, Monet's water
- * rises out of it, and "jardin de lys" (Louise) sinks into the water as a
- * pale mist: one copy in soft-light so the water shows through the letters,
- * one faint copy on top so they stay legible, both fading out downwards.
+ * Footer: text on a lavender gradient over Monet's Water Lilies, with
+ * "jardin de lys" (Louise) at the bottom drawn twice: once in soft-light blend
+ * so the painting shows through, once faint on top for legibility, both
+ * fading out downwards.
  */
 import { getImage } from 'astro:assets'
 import { NAV } from '@/consts'
@@ -14,7 +14,7 @@ interface Props {
   here?: string
 }
 const { here = 'home' } = Astro.props
-// the painting sits behind fog and grain, so it survives strong compression
+// the painting is mostly covered, so it can be heavily compressed
 const water = await getImage({ src: monet, width: 1800, format: 'webp', quality: 68 })
 const waterAvif = await getImage({ src: monet, width: 1800, format: 'avif', quality: 50 })
 // all the wording lives in src/data/footer.md
@@ -70,10 +70,9 @@ const elsewhere: { label: string; href: string }[] = text.elsewhere ?? []
 
 <script>
   /**
-   * The name surfaces once, when the footer is a little way into view. The water
-   * rising slower than the page is pure CSS (a scroll-driven animation), so the
-   * footer needs no animation library. Without JS, or with reduced motion,
-   * everything is simply in place.
+   * Fade the name in once the footer is partly in view. The parallax on the
+   * painting is a CSS scroll-driven animation, so no animation library is needed.
+   * Without JS, or with reduced motion, everything is shown statically.
    */
   const init = () => {
     const root = document.querySelector<HTMLElement>('.foot')
@@ -127,8 +126,7 @@ const elsewhere: { label: string; href: string }[] = text.elsewhere ?? []
     object-fit: cover;
     will-change: transform;
   }
-  /* the fog: solid lavender behind the text, then thinning out over the water
-     (from board 5, lifted so more of the painting shows), on an eased curve */
+  /* gradient: solid lavender behind the text, fading out over the painting */
   .foot__fog {
     position: absolute;
     inset: 0 0 auto 0;
@@ -255,8 +253,8 @@ const elsewhere: { label: string; href: string }[] = text.elsewhere ?? []
     height: 100%;
     pointer-events: none;
   }
-  /* the name surfaces by fading only: moving it repainted the blended copy
-     every frame and stuttered. Its own layer, so the fade is the compositor's */
+  /* fade only, no transform: moving the blended copy repainted every frame and
+     stuttered. will-change gives it its own compositor layer */
   .foot.is-armed .foot__mark {
     opacity: 0;
     will-change: opacity;
@@ -265,7 +263,7 @@ const elsewhere: { label: string; href: string }[] = text.elsewhere ?? []
     opacity: 1;
     transition: opacity 1.8s cubic-bezier(0.33, 0, 0.2, 1);
   }
-  /* the water rises a little slower than the page, tied to scroll by the browser */
+  /* parallax via scroll-driven animation */
   @keyframes foot-rise {
     from {
       transform: translateY(7%);
@@ -287,27 +285,26 @@ const elsewhere: { label: string; href: string }[] = text.elsewhere ?? []
     bottom: -0.17em;
     text-align: center;
     white-space: nowrap;
-    /* Louise's swashes run wide: sized so the phrase spans the board like the
-       Fraunces it replaces */
+    /* Louise is wide: size so the phrase spans the footer */
     font-family: var(--font-louise);
     font-size: calc(290 * var(--u));
     line-height: 1;
     color: #efeaff;
   }
-  /* the water seen through the letters */
+  /* blended copy */
   .foot__mist--blend {
     mix-blend-mode: soft-light;
     -webkit-mask-image: linear-gradient(#000 35%, transparent 92%);
     mask-image: linear-gradient(#000 35%, transparent 92%);
   }
-  /* a faint veil so the word still reads */
+  /* faint copy on top for legibility */
   .foot__mist--veil {
     opacity: 0.38;
     -webkit-mask-image: linear-gradient(#000 30%, transparent 82%);
     mask-image: linear-gradient(#000 30%, transparent 82%);
   }
 
-  /* phones: text stacks, the name stays a sign-off at the bottom */
+  /* phones: stacked layout, name at the bottom */
   @media (max-width: 760px) {
     .foot {
       aspect-ratio: auto;
@@ -334,7 +331,7 @@ const elsewhere: { label: string; href: string }[] = text.elsewhere ?? []
       height: 75%;
     }
     .foot__mist {
-      /* Louise runs wide: the phrase fits the screen */
+      /* Louise is wide: fit the phrase to the screen */
       font-size: 15vw;
     }
     .foot__water img {

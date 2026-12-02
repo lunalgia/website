@@ -1,16 +1,14 @@
 ---
 /**
- * Board 1: the four roads and the name.
+ * Home section 1: the four nav paths ("roads") and the name.
  *
- * Every number here comes from design/website/board1.svg (a 1920×1080 board),
- * so the wide drawing is the artwork itself. Tall screens (phones) keep the
- * frame, the tag and the name, and the four roads move into a menu that opens
- * from the button on the frame.
+ * All coordinates come from design/website/board1.svg (1920×1080). On tall
+ * screens (phones) only the frame, tag and name are shown; the four links move
+ * into a menu opened from the button on the frame.
  *
- * Intro: the four roads draw in together from the edges of the page; then the
- * name is written the way a hand would write it (./pen.ts): one movement from
- * the L's hook to the last a's tail, going back up and down its strokes, with
- * the i dotted at the end; the labels settle last.
+ * Intro animation: the four roads draw in from the page edges, then the name is
+ * revealed along handwriting strokes (./pen.ts) with the i dotted last, then the
+ * labels fade in.
  */
 import { NAV } from '@/consts'
 import Flip from '@/components/Flip.astro'
@@ -161,7 +159,7 @@ const drawings = [
           <a class="road" href={r.href} data-edge={r.edge}>
             <path class="road__hit" d={r.path} />
             <path class="road__line" d={r.path} />
-            {/* the label rides the road, a little above it, bending with it */}
+            {/* label follows its road, slightly above it */}
             <path id={`road-${r.label}`} class="road__guide" d={r.text} />
             <text class="road__label" dy="-13">
               <textPath href={`#road-${r.label}`} startOffset={r.at}>{r.label}</textPath>
@@ -226,7 +224,7 @@ const drawings = [
     p.style.strokeDasharray = `0 ${Math.max(a, 0)} ${Math.max(b - a, 0)} ${len * 2}`
   }
 
-  /** size the paper patch under "lit. moon pain" to the text as actually rendered */
+  /** size the background patch under the tag to the rendered text */
   const fitTags = () =>
     document.fonts.ready.then(() =>
       document.querySelectorAll<SVGSVGElement>('.hero__art').forEach((svg) => {
@@ -244,9 +242,8 @@ const drawings = [
     )
 
   /**
-   * The tall drawing is only a frame and the name, so instead of cropping a fixed
-   * board to the screen it takes the screen's own shape: the board stays 760
-   * wide and becomes as tall as the screen needs, with the frame redrawn to fit.
+   * Tall screens: instead of cropping a fixed board, the board is 760 wide and as
+   * tall as the viewport, with the frame redrawn to fit.
    */
   const fitTall = (hero: HTMLElement) => {
     const svg = hero.querySelector<SVGSVGElement>('.hero__art--tall')
@@ -269,8 +266,8 @@ const drawings = [
   }
 
   /**
-   * Seat the menu button on the visible frame's top line, at its right end, like
-   * the frame's labels; the open menu draws its own frame in the same place.
+   * Place the menu button at the right end of the frame's top line; the open
+   * menu draws its own frame in the same place.
    */
   const placeMenuButton = (hero: HTMLElement) => {
     const svg = [...hero.querySelectorAll<SVGSVGElement>('.hero__art')].find((el) => getComputedStyle(el).display !== 'none')
@@ -410,7 +407,7 @@ const drawings = [
 
     const tl = gsap.timeline({ delay: 0.25 })
 
-    // 1. the frame grows both ways from the "lit. moon pain" tag, quietly
+    // 1. the frame draws outward in both directions from the tag
     const f = { t: 0 }
     tl.to(
       f,
@@ -428,7 +425,7 @@ const drawings = [
       0,
     )
 
-    // 2. four roads, together, from the edges of the screen in to the name
+    // 2. the four roads draw in from the screen edges
     const p = { t: 0 }
     tl.to(
       p,
@@ -449,19 +446,16 @@ const drawings = [
       0.1,
     )
 
-    // 3. the name, written: one sweep of the pen, easing in as it sets down and
-    // out as it lifts, slowing into turns, and quicker where it only goes back
-    // over its own ink; then
-    // it comes back to dot the i (with no roads first, on phones, it starts sooner)
+    // 3. the name: one continuous stroke, eased at start and end, slower on curves and
+    // faster over retraced parts; then the i is dotted (starts sooner on phones, with no roads)
     const START = roads.length ? 1.5 : 0.6
     const WRITE = 2.7
-    const RETRACE = 0.3 // a retraced stretch takes this share of the time of fresh ink
-    const TURN = 9 // a bend of one radian costs the pen as much time as this many units of line
+    const RETRACE = 0.3 // time factor for retraced segments
+    const TURN = 9 // time cost of a 1-radian bend, in units of line length
     /**
-     * The pen's rhythm, as a hand has it: time along each stroke grows with its
-     * length and with how sharply it bends, so the pen slows into the tops of
-     * the u and n and round the bowls and loops, and glides along the long
-     * strokes. Each stroke becomes a table from time spent to length drawn.
+     * Timing: time along each stroke grows with its length and curvature, so the
+     * pen slows on tight curves and moves quickly along straight strokes. Each
+     * stroke becomes a lookup table from elapsed time to drawn length.
      */
     const rhythm = (s: (typeof pen)[number]) => {
       const n = Math.max(2, Math.ceil(s.len / 1.5))
@@ -474,9 +468,8 @@ const drawings = [
         bends.push(Math.abs(Math.atan2(Math.sin(next - dir), Math.cos(next - dir))))
         dir = next
       }
-      // the slowing is spread over the stretch either side of each bend (a soft
-      // bell, about 10 units wide), so the pen eases into and out of a turn
-      // instead of braking at a point
+      // spread the slowdown over ~10 units either side of each bend (a bell curve),
+      // so it eases in and out instead of braking at a point
       const R = 7
       const bell = Array.from({ length: 2 * R + 1 }, (_, j) => Math.exp(-(((j - R) / (R / 2)) ** 2)))
       const sum = bell.reduce((a, b) => a + b, 0)
@@ -526,22 +519,22 @@ const drawings = [
       )
     }
     draw(pen.filter((s) => !s.lift), START, WRITE, 'sine.inOut')
-    // the dot: after a beat, the pen touches down and the ink spreads from that point
+    // the i dot: after a short pause, grow it from its centre
     pen
       .filter((s) => s.lift)
       .forEach((s) => tl.to(s.el, { strokeWidth: +s.el.getAttribute('stroke-width')!, duration: 0.5, ease: 'power2.out' }, START + WRITE + 0.18))
     const done = START + WRITE + 0.35
 
-    // 4. labels and the tag settle
+    // 4. labels and tag fade in
     tl.to(labels, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1 }, done - 1.2)
     tl.to(tag, { opacity: 1, duration: 1.2, ease: 'power2.out' }, done - 1)
-    // the word stands on its own again, so not a pixel can stay under the masks
+    // remove the masks so no pixels stay hidden
     tl.call(() => {
       letters.forEach((l) => l.removeAttribute('mask'))
       pen.forEach(({ el }) => el.removeAttribute('style'))
     })
 
-    // any input hurries the drawing to its end (a jump straight to the end reads as a stutter)
+    // any input speeds the animation to the end (jumping straight there looks like a stutter)
     const finish = () => {
       off()
       gsap.to(tl, { timeScale: 7, duration: 0.35, ease: 'power1.in' })
@@ -667,7 +660,7 @@ const drawings = [
   .hero__ink {
     fill: var(--ultramarine);
   }
-  /* the nib: white in a mask shows the letter beneath it */
+  /* mask stroke: white reveals the letter underneath */
   .hero__pen {
     fill: none;
     stroke: #fff;
