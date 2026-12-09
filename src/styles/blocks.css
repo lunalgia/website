@@ -1,0 +1,673 @@
+/*
+ * Blocks in a writing page: boxes, quotes, code, tables, task lists.
+ * Markup comes from src/lib/markdown/boxes.mjs and Expressive Code (ec.config.mjs).
+ *
+ * Boxes and code are set like a book's margin heads: the statement in the text column on
+ * an ultramarine wash (formal) or the bare page (informal), opened by an inked top edge
+ * that reaches into the gutter; the head (kind, number, name) stands in the left margin,
+ * right-aligned like the sidenotes, which step around it (src/scripts/sidenotes.ts).
+ * A code block's head is its file name under an ornamented initial, Duffner's, as the
+ * opening paragraph has (letter from src/scripts/article.ts).
+ * Narrow screens have no margin: the head sits above the block instead.
+ * The pull quote keeps its ultramarine band.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .ax__text {
+    --bk-wash: rgb(2 8 135 / 0.06);
+    --bk-wash-2: rgb(2 8 135 / 0.11);
+    --bk-hair: rgb(2 8 135 / 0.3);
+    --bk-hair-soft: rgb(2 8 135 / 0.14);
+    --bk-pad: 0.95rem 1.35rem 1.2rem;
+    --bk-space: 2.2rem;
+  }
+
+  /* table heads: small capitals, as every label */
+  .ax__text th {
+    font: 600 1rem/1.3 var(--font-body);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+    font-style: normal;
+    text-transform: lowercase;
+    color: var(--ultramarine);
+  }
+
+  /* ---------- boxes ---------- */
+  .ax__text .env {
+    position: relative;
+    margin: var(--bk-space) 0;
+    text-align: left;
+    hyphens: auto;
+  }
+  .ax__text .env > * {
+    margin: 0 0 0.7em;
+  }
+  .ax__text .env > :last-child {
+    margin-bottom: 0;
+  }
+  /* formal: on the wash, an inked top edge */
+  .ax__text :is(.env--theorem, .env--lemma, .env--proposition, .env--corollary, .env--definition) {
+    --edge: var(--ultramarine);
+    --edge-w: 1.5px;
+    padding: var(--bk-pad);
+    background: var(--bk-wash);
+    box-shadow: inset 0 var(--edge-w) 0 var(--edge);
+  }
+  /* informal: the bare page, a hairline top edge */
+  .ax__text :is(.env--example, .env--remark, .env--question) {
+    --edge: var(--bk-hair);
+    --edge-w: 1px;
+    padding-top: 0.95rem;
+    box-shadow: inset 0 var(--edge-w) 0 var(--edge);
+  }
+  /* statements in italic, definitions upright with the defined word in ink */
+  :is(.env--theorem, .env--lemma, .env--proposition, .env--corollary) > :not(.env__h, .expressive-code, blockquote) {
+    font-style: italic;
+  }
+  .env--definition > :not(.env__h) em {
+    font-style: italic;
+    color: var(--ultramarine);
+  }
+
+  /* the head: kind and number in small capitals, the name under it in italic */
+  .ax__text .env__h {
+    line-height: 1.25;
+    color: var(--ultramarine);
+  }
+  .env__k {
+    font: 600 1.06rem/1.25 var(--font-body);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+    text-transform: lowercase;
+  }
+  .env__name {
+    font: italic 1.04rem/1.25 var(--font-body);
+  }
+
+  /* numbered kinds share one count */
+  .env--theorem,
+  .env--lemma,
+  .env--proposition,
+  .env--corollary,
+  .env--definition,
+  .env--example,
+  .env--question,
+  .env--remark {
+    counter-increment: env;
+  }
+  :is(.env--theorem, .env--lemma, .env--proposition, .env--corollary, .env--definition, .env--example, .env--question, .env--remark)
+    .env__k::after {
+    content: '\2002' counter(env);
+    font-style: normal;
+  }
+
+  /* narrow: the head above the statement, kind and name on one line */
+  .ax__text .env__h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    margin-bottom: 0.55rem;
+  }
+  /* wide: the head in the margin, set exactly as a sidenote (same column, same inset from
+     its right edge, same hairline), level with the box's first line */
+  @media (min-width: 1180px) {
+    /* floated out into the margin: it takes no room in the text, but the box (a flow
+       root) still grows to hold it, so a long name never runs into the next block */
+    .ax__text .env:not(.env--proof, .env--pull) {
+      display: flow-root;
+    }
+    .ax__text .env__h {
+      --hw: var(--side, 19rem);
+      float: left;
+      display: grid;
+      justify-items: end;
+      gap: 0.15rem;
+      box-sizing: border-box;
+      width: var(--hw);
+      margin: 0 0 0 calc(-1 * (var(--hw) + var(--gap, 3rem) + var(--pl, 0px))) !important;
+      padding-right: 0.9rem;
+      border-right: 1px solid rgb(2 8 135 / 0.22);
+      text-align: right;
+      text-wrap: balance;
+    }
+    .ax__text :is(.env--theorem, .env--lemma, .env--proposition, .env--corollary, .env--definition) {
+      --pl: 1.35rem;
+    }
+  }
+
+  /* a question's answer: a small-capital head with a hairline after it, folded */
+  .env__ans {
+    margin-top: 0.9rem !important;
+  }
+  .env__ans > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    list-style: none;
+    cursor: pointer;
+    color: var(--ultramarine);
+    font-size: 0;
+  }
+  .env__ans > summary::-webkit-details-marker {
+    display: none;
+  }
+  .env__ans > summary::before {
+    content: 'Answer +';
+    flex: none;
+    font: 600 1.02rem/1.3 var(--font-body);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+  }
+  .env__ans[open] > summary::before {
+    content: 'Answer −';
+  }
+  .env__ans > summary::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--bk-hair-soft);
+    transition: background-color 0.2s;
+  }
+  .env__ans > summary:is(:hover, :focus-visible)::after,
+  .env__ans[open] > summary::after {
+    background: var(--bk-hair);
+  }
+  .env__ans > summary:focus-visible {
+    outline: 1px solid var(--ultramarine);
+    outline-offset: 3px;
+  }
+  .env__ans[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+  .env__ans > :not(summary) {
+    margin: 0 0 0.7em;
+  }
+  .env__ans > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* proof: no frame, a run-in head, the tombstone at the right of the last line */
+  .ax__text .env--proof {
+    margin-top: calc(var(--bk-space) * -0.45);
+  }
+  .env__proof {
+    font-style: normal;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+    color: var(--ultramarine);
+    margin-right: 0.15em;
+  }
+  .ax__text .env--proof:has(> p:last-child) > p:last-child::after {
+    content: '∎';
+    float: right;
+    margin-left: 1rem;
+    color: var(--ultramarine);
+  }
+  /* ending on a display: the tombstone at the display's right, on its axis */
+  .ax__text .env--proof > .math-display:last-child {
+    position: relative;
+    padding-right: 1.5rem;
+  }
+  .ax__text .env--proof > .math-display:last-child::after {
+    content: '∎';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    line-height: 1;
+    color: var(--ultramarine);
+  }
+
+  /* ---------- quotes ---------- */
+  /* excerpts, as in a book: indented, a size down, no rule */
+  .ax__text blockquote:not(.env) {
+    margin: var(--bk-space) 0;
+    padding: 0 2rem;
+    font-size: 0.93em;
+    line-height: 1.55;
+    color: #23266f;
+    text-align: left;
+  }
+  .ax__text blockquote:not(.env) > * {
+    margin: 0 0 0.7em;
+  }
+  .ax__text blockquote:not(.env) > :last-child {
+    margin-bottom: 0;
+  }
+  .ax__text blockquote:not(.env) > p + p {
+    text-indent: 1.5em;
+  }
+  /* inside a box: one step in, no larger gap than the box's paragraphs */
+  .ax__text .env blockquote:not(.env) {
+    margin: 0 0 0.7em;
+    padding: 0 0 0 1.5rem;
+    font-style: normal;
+  }
+  /* the attribution, ranged right after a dash */
+  .ax__text blockquote > .quote__by {
+    margin-top: 0.6rem !important;
+    text-align: right;
+    text-indent: 0 !important;
+    font-style: normal;
+  }
+  .ax__text blockquote > .quote__by::before {
+    content: '— ';
+  }
+  .ax__text blockquote > .quote__by > span {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+  }
+  .ax__text blockquote > .quote__by em {
+    font-variant-caps: normal;
+    letter-spacing: 0;
+  }
+
+  /* the pull quote breaks the column: an ultramarine band from the left edge of the
+     page to the text's right edge */
+  .ax__text .env--pull {
+    position: relative;
+    margin: 3.8rem 0;
+    padding: 2.2rem 2.2rem 2.2rem 0;
+    background: var(--ultramarine);
+    font: italic 400 clamp(1.9rem, 3vw, 2.8rem) / 1.12 var(--font-display);
+    color: var(--lavender);
+    text-wrap: balance;
+    text-align: left;
+    hyphens: manual;
+  }
+  .ax__text .env--pull::before {
+    content: '';
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: 100vw;
+    background: inherit;
+  }
+  .ax__text .env--pull .quote__by,
+  .ax__text .env--pull a {
+    color: var(--mist);
+  }
+  .ax__text .env--pull p {
+    margin: 0;
+  }
+  .ax__text .env--pull .quote__by {
+    margin-top: 1rem !important;
+    font: 400 0.62rem/1.4 var(--font-din);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  @media (max-width: 1179px) {
+    .ax__text .env--pull {
+      padding-right: 1.25rem;
+    }
+    .ax__text .env--pull::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 100%;
+      width: 100vw;
+      background: inherit;
+    }
+  }
+
+  /* ---------- inline code ---------- */
+  .ax__text code:not(.expressive-code *) {
+    font: 0.8em var(--font-mono);
+    font-variant-ligatures: none;
+    padding: 0.1em 0.3em;
+    background: var(--bk-wash-2);
+    overflow-wrap: anywhere;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* ---------- displays ---------- */
+  .ax__text .math-display {
+    margin: 1.4rem 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bk-hair) transparent;
+  }
+
+  /* ---------- lists ---------- */
+  .ax__text ol > li::marker {
+    font-variant-numeric: oldstyle-nums;
+  }
+  /* task lists: a hairline square, filled when done */
+  .ax__text li:has(> input[type='checkbox']) {
+    list-style: none;
+  }
+  .ax__text ul:has(> li > input[type='checkbox']) {
+    padding-left: 0;
+  }
+  .ax__text input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin: 0 0.6em 0 0;
+    vertical-align: -0.05em;
+    border: 1px solid var(--ultramarine);
+    background: transparent;
+    opacity: 1;
+  }
+  .ax__text input[type='checkbox']:checked {
+    background: var(--ultramarine);
+  }
+  .ax__text input[type='checkbox']:checked::after {
+    content: '';
+    position: absolute;
+    left: 0.17em;
+    top: 0.18em;
+    width: 0.38em;
+    height: 0.2em;
+    border: solid var(--lavender);
+    border-width: 0 0 1.5px 1.5px;
+    rotate: -45deg;
+  }
+  .ax__text li:has(> input[type='checkbox']:checked) {
+    color: color-mix(in oklab, var(--ink) 60%, var(--bg));
+  }
+
+  /* ---------- tables: the label's rule on top, hairlines between ---------- */
+  .ax__text table {
+    width: 100%;
+    margin: var(--bk-space) 0;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 0.95em;
+    line-height: 1.45;
+    text-align: left;
+  }
+  .ax__text th {
+    padding: 0 0.8rem 0.55rem;
+    border-bottom: 1px solid var(--ultramarine);
+    vertical-align: bottom;
+  }
+  .ax__text td {
+    padding: 0.55rem 0.8rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--bk-hair-soft);
+  }
+  .ax__text :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .ax__text :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  /* ---------- figures ---------- */
+  .ax__text figure,
+  .ax__text > p:has(> img:only-child) {
+    margin: var(--bk-space) 0;
+  }
+  .ax__text figcaption {
+    margin-top: 0.6rem;
+    font: italic 0.95rem/1.4 var(--font-body);
+  }
+
+  @media (max-width: 760px) {
+    .ax__text {
+      --bk-pad: 1rem 1rem 1.1rem;
+    }
+    .ax__text blockquote:not(.env) {
+      padding: 0 0 0 1.25rem;
+    }
+  }
+}
+
+/* ---------- code ----------
+   Expressive Code ships unlayered CSS (with all: revert inside its blocks), so these sit
+   outside the layers. The frame is a formal box: wash and inked top edge. Its head is the
+   file name (or "terminal", or the language, which article.ts fills in) in small capitals */
+.ax__text .expressive-code {
+  position: relative;
+  margin: var(--bk-space) 0;
+  background: var(--bk-wash);
+  box-shadow: inset 0 1.5px 0 var(--ultramarine);
+  hyphens: none;
+  text-align: left;
+}
+.ax__text .env .expressive-code {
+  margin: 0 0 0.7em;
+  box-shadow: none;
+}
+.ax__text .expressive-code code {
+  font-variant-ligatures: none;
+}
+.ax__text .expressive-code .frame {
+  position: static;
+}
+.ax__text .expressive-code .frame pre {
+  border: 0;
+  padding-block: 0 !important;
+}
+.ax__text .expressive-code .frame pre > code {
+  padding-block: 1rem 1.05rem;
+}
+/* the head; narrow screens: the name above the code */
+.ax__text .expressive-code .frame .header {
+  display: block !important;
+  min-height: 0;
+  margin: 0;
+  padding: 0.85rem 4.5rem 0 1.1rem !important;
+  border: 0 !important;
+  background: none !important;
+}
+.ax__text .expressive-code .frame .header::before,
+.ax__text .expressive-code .frame .header::after {
+  display: none !important;
+}
+.ax__text .expressive-code .frame .header .title {
+  display: block;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 600 1.02rem/1.25 var(--font-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+  text-transform: none;
+  text-align: left;
+  color: var(--ultramarine);
+}
+.ax__text .expressive-code .frame .header .title::after {
+  display: none !important;
+}
+.ax__text .expressive-code .frame .header:not(:has(.title:not(:empty))):not(:is(.is-terminal *)) {
+  display: none !important;
+}
+.ax__text .expressive-code .frame.is-terminal .title:empty::before {
+  content: 'terminal';
+}
+.ax__text .expressive-code .frame .header + pre > code {
+  padding-top: 0.6rem;
+}
+/* a box's code has no head of its own */
+.ax__text .env .expressive-code .frame .header {
+  display: none !important;
+}
+.ax__text .env .expressive-code .frame pre > code {
+  padding-top: 1rem;
+}
+/* wide: the head in the margin as a sidenote is set, level with the first line */
+@media (min-width: 1180px) {
+  .ax__text .expressive-code:not(.env *) .frame {
+    display: flow-root;
+  }
+  .ax__text .expressive-code:not(.env *) .frame .header {
+    float: left;
+    box-sizing: border-box;
+    margin: 1rem 0 0 calc(-1 * var(--side, 19rem) - var(--gap, 3rem)) !important;
+    width: var(--side, 19rem);
+    padding-right: 0.9rem !important;
+    border-right: 1px solid rgb(2 8 135 / 0.22) !important;
+    padding-left: 0 !important;
+    /* room under the name for "copy", so the hairline runs past it too */
+    padding-block: 0 1.55rem !important;
+    text-align: right;
+  }
+  .ax__text .expressive-code:not(.env *) .frame .header .title {
+    text-align: right;
+  }
+  /* copy stands in the margin under the name, clear of long lines */
+  .ax__text .expressive-code:not(.env *) .copy {
+    inset-inline-end: auto !important;
+    right: calc(100% + var(--gap, 3rem) + 0.9rem + 1px) !important;
+    inset-block-start: calc(1rem + 1.45rem) !important;
+    height: auto;
+  }
+  .ax__text .expressive-code:not(.env *) .copy .feedback {
+    right: calc(100% + 0.6rem);
+  }
+  .ax__text .expressive-code:not(.env *) .frame .header + pre > code {
+    padding-top: 1rem;
+  }
+}
+/* terminal: the same wash; a faint prompt per line and a caret after the last */
+.ax__text .expressive-code .frame.is-terminal .ec-line .code::before {
+  content: '$';
+  margin-right: 1ch;
+  color: rgb(2 8 135 / 0.4);
+}
+.ax__text .expressive-code .frame.is-terminal .ec-line:last-child .code::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.5ch;
+  vertical-align: text-bottom;
+  background: rgb(2 8 135 / 0.55);
+  animation: term-caret 1.15s steps(1) infinite;
+}
+@keyframes term-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax__text .expressive-code .frame.is-terminal .ec-line:last-child .code::after {
+    animation: none;
+  }
+}
+
+.ax__text .expressive-code .copy {
+  display: flex;
+  align-items: center;
+  height: 2.6rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  inset-block-start: 0 !important;
+  inset-inline-end: 1.1rem !important;
+  translate: none !important;
+  z-index: 2;
+}
+.ax__text .expressive-code .copy button {
+  margin: 0 !important;
+  align-self: center !important;
+}
+.ax__text .expressive-code .copy button {
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none !important;
+  opacity: 1 !important;
+  border-radius: 0;
+}
+.ax__text .expressive-code .copy button div,
+.ax__text .expressive-code .copy button::after {
+  display: none;
+}
+.ax__text .expressive-code .copy button::before {
+  content: 'copy';
+  position: static;
+  border: 0;
+  opacity: 1;
+  font: 600 0.98rem/1.3 var(--font-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+  text-transform: none;
+  color: rgb(2 8 135 / 0.55);
+  transition: color 0.2s;
+}
+.ax__text .expressive-code .copy button:is(:hover, :focus-visible)::before {
+  color: var(--ultramarine);
+}
+.ax__text .expressive-code .copy .feedback {
+  position: absolute !important;
+  right: calc(100% + 0.6rem);
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0 !important;
+  white-space: nowrap;
+  padding: 0.1rem 0.45rem;
+  font: 600 0.98rem/1.3 var(--font-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+  text-transform: none;
+  background: var(--ultramarine);
+  color: var(--lavender);
+}
+
+/* collapsed ranges: a deeper wash with the count, set like the code */
+.ax__text .expressive-code .ec-section summary {
+  box-shadow: none;
+  background: var(--bk-wash);
+  color: var(--ultramarine);
+  transition: background 0.2s;
+}
+.ax__text .expressive-code .ec-section summary:hover {
+  background: var(--bk-wash-2);
+}
+.ax__text .expressive-code .ec-section summary .text {
+  margin-left: 0.55rem;
+}
+.ax__text .expressive-code .ec-section details[open] summary .text {
+  display: inline !important;
+  font-size: 0;
+  letter-spacing: 0;
+}
+.ax__text .expressive-code .ec-section details[open] summary .text::before {
+  content: 'fold';
+  font-size: var(--ec-cs-closedFontSize, 0.86rem);
+}
+
+/* long blocks start folded (src/scripts/article.ts): a fade, then the label row */
+.ax__text .expressive-code.is-folded .frame pre {
+  max-height: 11rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.ax__text .expressive-code > .code-fold {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.35rem 1.1rem 0.95rem;
+  font: 600 0.98rem/1.3 var(--font-body);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+  text-transform: none;
+  color: var(--ultramarine);
+}
+.ax__text .expressive-code > .code-fold::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bk-hair-soft);
+  transition: background-color 0.2s;
+}
+.ax__text .expressive-code > .code-fold:is(:hover, :focus-visible)::after {
+  background: var(--bk-hair);
+}
+.ax__text .expressive-code > .code-fold:focus-visible {
+  outline: 1px solid var(--ultramarine);
+  outline-offset: -1px;
+}

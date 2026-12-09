@@ -122,6 +122,18 @@ const setup = () => {
   // ---- code: Expressive Code draws the frame and copy button; long blocks start folded ----
   text.querySelectorAll<HTMLElement>('.expressive-code').forEach((ec) => {
     const pre = ec.querySelector('pre')
+    // the head (blocks.css): an untitled block is named by its language
+    const head = ec.querySelector<HTMLElement>('.frame .header')
+    const lang = pre?.dataset.language
+    if (head && !ec.querySelector('.frame.is-terminal') && lang && lang !== 'plaintext') {
+      let title = head.querySelector<HTMLElement>('.title')
+      if (!title?.textContent?.trim()) {
+        title ??= head.appendChild(document.createElement('span'))
+        title.className = 'title'
+        title.textContent = lang
+      }
+    }
+
     if (!pre || pre.scrollHeight <= 230 || ec.querySelector('.code-fold')) return
     ec.classList.add('is-folded')
     const t = document.createElement('button')
