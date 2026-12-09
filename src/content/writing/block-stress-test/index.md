@@ -15,6 +15,8 @@ A paragraph with (one parenthetical), then (a nested one (inside another) to see
 
 ## Boxes, all of them
 
+Three notes in a row right above a box, to push into its head.[^c1] [^c2] [^c3]
+
 > [!definition] metric space
 > A *metric space* is a set $X$ with a map $d : X \times X \to [0, \infty)$ such that for all $x, y, z \in X$:
 >
@@ -23,7 +25,7 @@ A paragraph with (one parenthetical), then (a nested one (inside another) to see
 > 3. $d(x, z) \le d(x, y) + d(y, z)$.
 
 > [!theorem] Heine–Borel
-> A subset of $\R^n$ is compact if and only if it is closed and bounded.
+> A subset of $\R^n$ is compact[^c4] if and only if it is closed and bounded.
 
 > [!proof]
 > Suppose $K \subseteq \R^n$ is closed and bounded. Then $K \subseteq [-M, M]^n$ for some $M$, and the cube is compact by repeated bisection. A closed subset of a compact set is compact.
@@ -38,7 +40,7 @@ A paragraph with (one parenthetical), then (a nested one (inside another) to see
 > A box with no name, one line.
 
 > [!proposition] a name that runs on for quite a while, longer than any name should, to see how the label wraps
-> Short body.
+> Short body.[^c5]
 
 > [!corollary]
 > $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R} \subset \mathbb{C}$, and $\mathbb{\Gamma}$, $\mathbb{\Sigma}$ for the Greek fallback.
@@ -119,6 +121,8 @@ primes = sieve [2..]
   where sieve (p:xs) = p : sieve (filter ((/= 0) . (`mod` p)) xs)
 ```
 
+A long note straight before a code block, whose head sits right under it.[^c6]
+
 ```python showLineNumbers collapse={1-4} title="collapse.py"
 import math
 import itertools
@@ -191,3 +195,9 @@ A horizontal rule above, and a last paragraph after it, ending on a footnote.[^l
 [^close]: Right after the long one.
 [^inbox]: A note referenced from inside a box.
 [^last]: The end.
+[^c1]: First of three, right above a box.
+[^c2]: Second of three.
+[^c3]: Third of three, with a few more words so it takes two lines in the margin.
+[^c4]: A note level with the head of its own box.
+[^c5]: In a box whose head is taller than its body.
+[^c6]: A long note before a code block. It runs on for several lines so that, placed by its reference, it would reach down past the top of the code block below and into the file name and the copy button in the margin; it should be the code head that stays put and the note that steps past it, or the note above it.
