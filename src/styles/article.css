@@ -4,6 +4,7 @@
  */
 @layer theme, base, components, utilities;
 @import './math.css';
+@import './blocks.css';
 
 /* Georg Duffner's EB Garamond Initials (OFL, see src/assets/fonts/EBGaramond-Initials-OFL.txt),
    built from github.com/georgd/EB-Garamond-Initials and cut to A–Z: the ornament (F1) and
@@ -31,11 +32,11 @@
 @layer components {
   /* ---------- the opener, after a magazine's folio ----------
      a small title with the credits across from it, then the standfirst, very large,
-     opening with an initial; the contents and the cover under it */
+     opening with an initial; the cover under it */
   .ah {
     --g: max(4vw, 1.25rem);
     display: grid;
-    grid-template-columns: minmax(1.25rem, 1fr) 19rem minmax(0, 39rem) minmax(1.25rem, 0.7fr);
+    grid-template-columns: minmax(1.25rem, var(--ax-l, 1fr)) var(--ax-side, 19rem) minmax(0, 39rem) var(--ax-r, minmax(1.25rem, 0.7fr));
     column-gap: 3rem;
     padding-top: 5.6rem;
     color: var(--ultramarine);
@@ -44,8 +45,8 @@
     grid-column: 1 / -1;
     padding-inline: var(--g);
   }
-  /* the contents and the cover line up with the text and its notes */
-  .ah > :is(.toc, .ah__fig) {
+  /* the cover lines up with the text and its notes */
+  .ah > .ah__fig {
     grid-column: 2 / 4;
     padding-inline: 0;
   }
@@ -220,11 +221,11 @@
      the notes take the wide left margin; the right one is left open */
   .ax {
     --text: 39rem;
-    --side: 19rem;
+    --side: var(--ax-side, 19rem);
     --gap: 3rem;
     position: relative;
     display: grid;
-    grid-template-columns: minmax(1.25rem, 1fr) var(--side) minmax(0, var(--text)) minmax(1.25rem, 0.7fr);
+    grid-template-columns: minmax(1.25rem, var(--ax-l, 1fr)) var(--side) minmax(0, var(--text)) var(--ax-r, minmax(1.25rem, 0.7fr));
     column-gap: var(--gap);
     padding: clamp(4rem, 8vw, 6rem) 0 3rem;
     color: #11135a;
@@ -365,53 +366,6 @@
   .ax__text li > ol {
     margin-top: 0.35em;
   }
-  /* task lists: no bullet, the box in the site's ink */
-  .ax__text li:has(> input[type='checkbox']) {
-    list-style: none;
-    margin-left: -1.4rem;
-  }
-  .ax__text input[type='checkbox'] {
-    accent-color: var(--ultramarine);
-    margin: 0 0.5em 0 0;
-    vertical-align: -0.1em;
-  }
-  /* long inline code may break rather than stretch a justified line */
-  .ax__text :not(pre) > code {
-    overflow-wrap: anywhere;
-  }
-  /* tables: hairlines, DIN heads, figures in tabular numerals */
-  .ax__text table {
-    width: 100%;
-    margin: 1.8rem 0 2.2rem;
-    border-collapse: collapse;
-    border-top: 1.5px solid var(--ultramarine);
-    border-bottom: 1px solid rgb(2 8 135 / 0.35);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.95em;
-    line-height: 1.45;
-  }
-  .ax__text th {
-    padding: 0.7rem 0.8rem 0.5rem;
-    border-bottom: 1px solid rgb(2 8 135 / 0.35);
-    font: 400 0.66rem/1.4 var(--font-din);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ultramarine);
-    vertical-align: bottom;
-  }
-  .ax__text td {
-    padding: 0.5rem 0.8rem;
-    vertical-align: top;
-  }
-  .ax__text tr + tr td {
-    border-top: 1px solid rgb(2 8 135 / 0.12);
-  }
-  .ax__text :is(th, td):first-child {
-    padding-left: 0;
-  }
-  .ax__text :is(th, td):last-child {
-    padding-right: 0;
-  }
   .ax__text li + li {
     margin-top: 0.35em;
   }
@@ -422,72 +376,12 @@
     max-width: 100%;
     height: auto;
   }
-  .ax__text figure {
-    margin: 2.4rem 0;
-  }
-  .ax__text figcaption {
-    margin-top: 0.6rem;
-    font: italic 0.95rem var(--font-body);
-  }
-  .ax__text .math-display {
-    margin: 1.2rem 0;
-  }
   /* parentheticals in a lighter colour (src/lib/markdown/parentheticals.mjs) */
   .ax__text [data-parenthetical] {
     /* same colour, lighter: ≈ #444887, 3.1:1 on lavender (main text is 6.2:1) */
     color: color-mix(in oklab, var(--ink) 60%, var(--bg));
   }
 
-  /* ---------- quotes ---------- */
-  /* long excerpts: small, behind a hairline */
-  .ax__text > blockquote:not(.quote) {
-    margin: 2rem 0 2.2rem;
-    padding-left: 1.6rem;
-    border-left: 1px solid var(--ultramarine);
-    font-size: 0.98rem;
-    line-height: 1.6;
-    color: #2a2c6e;
-  }
-  .ax__text blockquote p {
-    margin: 0 0 0.8em;
-  }
-  .ax__text blockquote p:last-child {
-    margin-bottom: 0;
-  }
-  /* a quote with an attribution ("— Name" as its last line) */
-  .ax__text .quote {
-    position: relative;
-    margin: 2.6rem 0;
-    padding-left: 1.6rem;
-    font: italic 400 1.32rem/1.35 var(--font-display);
-    color: var(--ultramarine);
-  }
-  .ax__text .quote::before {
-    content: '“';
-    position: absolute;
-    left: 0;
-    top: -0.05em;
-    font-size: 2.2rem;
-    line-height: 1;
-  }
-  .ax__text .quote__by {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-top: 0.7rem !important;
-    font: 0.72rem var(--font-din);
-    font-style: normal;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    line-height: 1.7;
-  }
-  .ax__text .quote__by::before {
-    content: '';
-    flex: none;
-    width: 1.6rem;
-    height: 1px;
-    background: currentColor;
-  }
   /* inside notes a caption is a citation, often long: Garamond, after a dash */
   :is(.sidenote__body, .fn-pop, .ax__text .footnotes) .quote__by {
     display: block;
@@ -505,149 +399,6 @@
   }
   :is(.sidenote__body, .fn-pop, .ax__text .footnotes) .quote__by em {
     font-style: normal;
-  }
-  /* the pull quote breaks the column: an ultramarine band from the left edge of the
-     page to the text's right edge */
-  .ax__text .env--pull {
-    position: relative;
-    margin: 3.8rem 0;
-    padding: 2.2rem 2.2rem 2.2rem 0;
-    background: var(--ultramarine);
-    font: italic 400 clamp(1.9rem, 3vw, 2.8rem) / 1.12 var(--font-display);
-    color: var(--lavender);
-    text-wrap: balance;
-    text-align: left;
-    hyphens: manual;
-  }
-  .ax__text .env--pull::before {
-    content: '';
-    position: absolute;
-    inset: 0 100% 0 auto;
-    width: 100vw;
-    background: inherit;
-  }
-  .ax__text .env--pull .quote__by,
-  .ax__text .env--pull a {
-    color: var(--mist);
-  }
-  .ax__text .env--pull p {
-    margin: 0;
-  }
-
-  /* ---------- content boxes ---------- */
-  .ax__text .env {
-    margin: 2rem 0;
-    padding: 1.1rem 1.3rem 1rem;
-    text-align: left;
-  }
-  .ax__text .env > p:last-child,
-  .ax__text .env > :last-child {
-    margin-bottom: 0;
-  }
-  .ax__text .env p {
-    margin: 0 0 0.7em;
-  }
-  .env__h {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.2rem 0.7rem;
-    color: var(--ultramarine);
-  }
-  .env__k {
-    font: 400 0.72rem var(--font-din);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .env__name {
-    font: italic 1.1rem var(--font-body);
-  }
-  /* theorem-like boxes and definitions/examples/questions share one count */
-  .env--theorem,
-  .env--lemma,
-  .env--proposition,
-  .env--corollary,
-  .env--definition,
-  .env--example,
-  .env--question,
-  .env--remark {
-    counter-increment: env;
-  }
-  .env--theorem .env__k::after,
-  .env--lemma .env__k::after,
-  .env--proposition .env__k::after,
-  .env--corollary .env__k::after,
-  .env--definition .env__k::after,
-  .env--example .env__k::after,
-  .env--question .env__k::after,
-  .env--remark .env__k::after {
-    content: ' ' counter(env);
-  }
-  .ax__text .env--theorem,
-  .ax__text .env--lemma,
-  .ax__text .env--proposition,
-  .ax__text .env--corollary {
-    border-left: 2px solid var(--ultramarine);
-  }
-  .env--theorem > p:not(.env__h),
-  .env--lemma > p:not(.env__h),
-  .env--proposition > p:not(.env__h),
-  .env--corollary > p:not(.env__h) {
-    font-style: italic;
-  }
-  .ax__text .env--definition {
-    border: 1px solid rgb(2 8 135 / 0.45);
-  }
-  .ax__text .env--example,
-  .ax__text .env--remark {
-    border-left: 1px dashed var(--ultramarine);
-  }
-  .ax__text .env--question {
-    padding-inline: 0;
-    border-top: 1px solid var(--ultramarine);
-    border-bottom: 1px solid var(--ultramarine);
-  }
-  .env__ans {
-    margin-top: 0.4rem;
-  }
-  .env__ans summary {
-    cursor: pointer;
-    list-style: none;
-    width: fit-content;
-    font: 400 0.68rem/1.4 var(--font-din); letter-spacing: 0.16em; text-transform: uppercase; font-style: normal;
-    color: var(--ultramarine);
-    border-bottom: 1px solid currentColor;
-  }
-  .env__ans summary::-webkit-details-marker {
-    display: none;
-  }
-  .env__ans[open] summary {
-    opacity: 0.5;
-    margin-bottom: 0.8rem;
-  }
-  .env__ans[open] {
-    padding-bottom: 0.2rem;
-  }
-  /* a proof runs at the text's own measure, like the paragraphs around it */
-  .ax__text .env--proof {
-    margin-top: -1rem;
-    padding: 0.4rem 0 0;
-  }
-  .env__proof {
-    font-style: italic;
-  }
-  .ax__text .env--proof > :last-child::after {
-    content: '∎';
-    margin-left: 0.4rem;
-    color: var(--ultramarine);
-  }
-
-  /* ---------- code: paper ---------- */
-  .ax__text code:not(.expressive-code *) {
-    font: 0.84em var(--font-mono);
-    font-variant-ligatures: none;
-    padding: 0.08em 0.3em;
-    background: rgb(2 8 135 / 0.08);
   }
   /* ---------- footnote references ---------- */
   .ax__text a[data-footnote-ref] {
@@ -802,72 +553,80 @@
     align-items: baseline;
   }
 
-  /* ---------- contents: one quiet line under the standfirst ---------- */
-  .toc {
-    margin-top: clamp(2.5rem, 6vh, 4rem);
+  /* ---------- contents: in the open right margin, following the text ----------
+     the parts as a short column beside the text, the one you are in marked, a hairline
+     filling as you read and the time left under it. A page with contents gives the right
+     margin the room (and the left a little less), so the text sits nearer the middle */
+  :root:has(.ax > .toc) {
+    --ax-l: 0.3fr;
+    --ax-side: 17.5rem;
+    --ax-r: minmax(clamp(10rem, 14vw, 13rem), 1fr);
+  }
+  .ax > .toc {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: 6rem;
+    /* clear of the scroll rail at the window's edge */
+    padding-right: 2.8rem;
+    color: var(--ultramarine);
+  }
+  .toc__bar {
+    display: none;
+  }
+  .toc__head {
+    margin: 0 0 1.1rem;
+    font: 0.6rem var(--font-din);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
   .toc__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 2rem;
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
     margin: 0;
-    padding: 0.8rem 0 0;
+    padding: 0.1rem 0 0.1rem 1rem;
     list-style: none;
-    border-top: 1px solid rgb(2 8 135 / 0.35);
+    border-left: 1px solid rgb(2 8 135 / 0.22);
+  }
+  .toc__list::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 1px;
+    height: calc(var(--p, 0) * 100%);
+    background: var(--ultramarine);
   }
   .toc__list a {
-    display: flex;
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
     align-items: baseline;
-    gap: 0.6rem;
     text-decoration: none;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+  .toc__list li.is-on a,
+  .toc__list a:is(:hover, :focus-visible) {
+    opacity: 1;
   }
   .toc__list b {
-    font: 400 0.62rem var(--font-din);
+    font: 400 0.6rem var(--font-din);
     letter-spacing: 0.14em;
   }
   .toc__list span {
-    font: italic 1.12rem/1.3 var(--font-display);
+    justify-self: start;
+    font: italic 1.04rem/1.25 var(--font-display);
+    text-wrap: balance;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
     transition: background-size 0.3s;
   }
   .toc__list a:is(:hover, :focus-visible) span {
     background-size: 100% 1px;
   }
-
-  /* ---------- running foot: where you are, as a magazine's folio ---------- */
-  .ar {
-    position: fixed;
-    z-index: 20;
-    right: clamp(2.4rem, 4vw, 4rem);
-    bottom: 1.3rem;
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    max-width: 22rem;
-    margin: 0;
-    color: var(--ultramarine);
-    opacity: 0;
-    translate: 0 0.4rem;
-    pointer-events: none;
-    transition:
-      opacity 0.4s,
-      translate 0.4s;
-  }
-  .ar.is-on {
-    opacity: 1;
-    translate: 0 0;
-  }
-  .ar__n {
-    font: 400 1.5rem/1 var(--font-louise);
-  }
-  .ar__t {
-    overflow: hidden;
-    font: italic 1rem/1.2 var(--font-display);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .ar__left {
-    flex: none;
+  .toc__left {
+    margin: 1.2rem 0 0;
     font: 0.56rem var(--font-din);
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -879,7 +638,7 @@
      each with its title, its standfirst and its date */
   .aa {
     display: grid;
-    grid-template-columns: minmax(1.25rem, 1fr) 19rem minmax(0, 39rem) minmax(1.25rem, 0.7fr);
+    grid-template-columns: minmax(1.25rem, var(--ax-l, 1fr)) var(--ax-side, 19rem) minmax(0, 39rem) var(--ax-r, minmax(1.25rem, 0.7fr));
     column-gap: 3rem;
     padding: 2rem 0 6rem;
     color: var(--ultramarine);
@@ -963,31 +722,139 @@
       grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 40rem) minmax(1.25rem, 1fr);
       column-gap: 0;
     }
-    .ah > :is(.toc, .ah__fig) {
+    .ah > .ah__fig {
       grid-column: 2;
     }
     .ax__text,
     .aa > * {
       grid-column: 2;
     }
-    .sidenote-rail,
-    .ar {
+    .sidenote-rail {
       display: none;
     }
-    .ax__text .env--pull {
-      padding-right: 1.25rem;
+    /* the contents become a bar under the menu: a ring filling as you read, the part you
+       are in (the title before the first), and a caret that drops the whole list */
+    :root:has(.ax > .toc) {
+      --tocbar: 2.75rem;
     }
-    .ax__text .env--pull::after {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 100%;
-      width: 100vw;
-      background: inherit;
+    .ah {
+      padding-top: calc(5.6rem + var(--tocbar, 0px));
+    }
+    .ax__text > h2:not(#footnote-label) {
+      scroll-margin-top: calc(3rem + var(--tocbar, 0px));
+    }
+    .ax > .toc {
+      position: fixed;
+      z-index: 45;
+      inset: 3rem 0 auto;
+      padding: 0;
+      background: var(--chrome-bg, var(--bg));
+      border-bottom: 1px solid rgb(2 8 135 / 0.3);
+    }
+    .toc__bar {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      width: 100%;
+      height: var(--tocbar);
+      padding: 0 4vw;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .toc__ring {
+      flex: none;
+      rotate: -90deg;
+      fill: none;
+      stroke-width: 1.6;
+    }
+    .toc__ring circle {
+      stroke: rgb(2 8 135 / 0.22);
+    }
+    .toc__ring .toc__done {
+      stroke: var(--ultramarine);
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: calc(1 - var(--p, 0));
+    }
+    .toc__now {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+    .toc__n {
+      flex: none;
+      font: 400 0.6rem var(--font-din);
+      letter-spacing: 0.14em;
+    }
+    .toc__n:empty {
+      display: none;
+    }
+    .toc__t {
+      overflow: hidden;
+      font: italic 1.08rem/1.3 var(--font-display);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .toc__caret {
+      flex: none;
+      transition: rotate 0.35s var(--ease-out);
+    }
+    .toc__bar[aria-expanded='true'] .toc__caret {
+      rotate: 180deg;
+    }
+    .toc__drop {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.4s var(--ease-out);
+    }
+    .toc.is-open .toc__drop {
+      grid-template-rows: 1fr;
+    }
+    .toc__in {
+      min-height: 0;
+      overflow: hidden;
+      padding-inline: 4vw;
+    }
+    .toc__head {
+      display: none;
+    }
+    .toc__list {
+      max-height: calc(100dvh - 12rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      gap: 0;
+      padding: 0.4rem 0;
+      border-left: 0;
+      border-top: 1px solid rgb(2 8 135 / 0.18);
+    }
+    .toc__list::before {
+      display: none;
+    }
+    .toc__list a {
+      padding: 0.55rem 0;
+      grid-template-columns: 2.6rem 1fr;
+    }
+    .toc__list span {
+      font-size: 1.2rem;
+    }
+    .toc__left {
+      margin: 0;
+      padding: 0.7rem 0 0.9rem;
+      border-top: 1px solid rgb(2 8 135 / 0.18);
     }
   }
   @media (max-width: 760px) {
     .ah {
-      padding-top: 4.4rem;
+      padding-top: calc(4.4rem + var(--tocbar, 0px));
+    }
+    .toc__bar,
+    .toc__in {
+      padding-inline: 1.25rem;
     }
     .ah > * {
       padding-inline: 1.25rem;
@@ -1321,192 +1188,3 @@
     color: #020887;
   }
 }
-
-/* Expressive Code ships unlayered CSS (with all: revert inside its blocks),
-   so these overrides sit outside the layers to win */
-  /* code block: lighter background in a thin frame, with the file name (or "terminal")
-       and copy button as labels on the top edge, like frame labels elsewhere; Expressive
-       Code (ec.config.mjs) handles highlighting, markers and folding */
-  .ax__text .expressive-code {
-    position: relative;
-    margin: 2.2rem 0 2.2rem;
-    border: 1px solid rgb(2 8 135 / 0.35);
-    background: rgb(210 211 221 / 0.2);
-    hyphens: none;
-    text-align: left;
-  }
-  .ax__text .expressive-code code {
-    font-variant-ligatures: none;
-  }
-  .ax__text .expressive-code .frame {
-    position: static;
-  }
-  /* the code carries its own padding; the pre adds none */
-  .ax__text .expressive-code .frame pre {
-    padding-block: 0;
-    border: 0;
-  }
-  /* the header band goes; its title becomes a label on the frame */
-  /* (Expressive Code's own frame rules are more specific, hence the !important) */
-  .ax__text .expressive-code .frame .header {
-    position: absolute !important;
-    z-index: 2;
-    top: 0;
-    left: 0.85rem;
-    translate: 0 -50%;
-    display: block !important;
-    min-height: 0;
-    padding: 0 !important;
-    border: 0 !important;
-    background: none !important;
-  }
-  .ax__text .expressive-code .frame .header::before,
-  .ax__text .expressive-code .frame .header::after,
-  .ax__text .expressive-code .frame .header .title::after {
-    display: none;
-  }
-  .ax__text .expressive-code .frame .header .title {
-    display: block;
-    padding: 0.1rem 0.5rem !important;
-    border: 0 !important;
-    background: var(--bg) !important;
-    font: 0.64rem/1.4 var(--font-din);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ultramarine);
-  }
-  .ax__text .expressive-code .frame:not(.has-title):not(.is-terminal) .header {
-    display: none;
-  }
-  .ax__text .expressive-code .frame.is-terminal .title:empty::before {
-    content: 'terminal';
-  }
-  /* terminal blocks: dark background, light text, a faint prompt per line, the
-       command slightly brighter than its arguments, and a cursor after the last line */
-  .ax__text .expressive-code:has(.frame.is-terminal) {
-    border-color: #2a2d8a;
-    background: #3a3d9c; /* ultramarine eased toward the lavender */
-  }
-  .ax__text .expressive-code .frame.is-terminal pre span {
-    color: #d2d3dd !important;
-  }
-  .ax__text .expressive-code .frame.is-terminal .ec-line .code > span:first-child {
-    color: #c8c0f2 !important;
-  }
-  .ax__text .expressive-code .frame.is-terminal .ec-line .code::before {
-    content: '$';
-    margin-right: 1ch;
-    color: rgb(162 151 203 / 0.6);
-  }
-  .ax__text .expressive-code .frame.is-terminal .ec-line:last-child .code::after {
-    content: '';
-    display: inline-block;
-    width: 0.55em;
-    height: 1.05em;
-    margin-left: 0.5ch;
-    vertical-align: text-bottom;
-    background: rgb(210 211 221 / 0.75);
-    animation: term-caret 1.15s steps(1) infinite;
-  }
-  @keyframes term-caret {
-    50% {
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ax__text .expressive-code .frame.is-terminal .ec-line:last-child .code::after {
-      animation: none;
-    }
-  }
-  .ax__text .expressive-code .frame.is-terminal ::selection {
-    background: rgb(162 151 203 / 0.45);
-  }
-
-  /* copy: a label on the top edge, at the right */
-  .ax__text .expressive-code .copy {
-    display: flex;
-    top: 0;
-    right: 0.85rem;
-    inset-block-start: 0 !important;
-    inset-inline-end: 0.85rem !important;
-    translate: 0 -50% !important;
-    z-index: 2;
-  }
-  .ax__text .expressive-code .copy button {
-    width: auto;
-    height: auto;
-    padding: 0.1rem 0.5rem;
-    background: var(--bg) !important;
-    opacity: 1 !important;
-    border-radius: 0;
-  }
-  .ax__text .expressive-code .copy button div,
-  .ax__text .expressive-code .copy button::after {
-    display: none;
-  }
-  .ax__text .expressive-code .copy button::before {
-    content: 'copy';
-    position: static;
-    border: 0;
-    opacity: 1;
-    font: 0.64rem/1.4 var(--font-din);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: color-mix(in oklab, var(--ultramarine) 60%, var(--bg));
-    transition: color 0.2s;
-  }
-  .ax__text .expressive-code .copy button:is(:hover, :focus-visible)::before {
-    color: var(--ultramarine);
-  }
-  .ax__text .expressive-code .copy .feedback {
-    font: 0.64rem/1.4 var(--font-din);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    background: var(--ultramarine);
-    color: var(--lavender);
-  }
-  /* folded lines: a light band with the expand icon and the count, set like
-     the code; once open the band stays as a "fold" row to put them away (no
-     dividing lines either way) */
-  .ax__text .expressive-code .ec-section summary {
-    box-shadow: none;
-    background: rgb(2 8 135 / 0.07);
-    color: var(--ultramarine);
-    transition: background 0.2s;
-  }
-  .ax__text .expressive-code .ec-section summary:hover {
-    background: rgb(2 8 135 / 0.13);
-  }
-  .ax__text .expressive-code .ec-section summary .text {
-    margin-left: 0.55rem;
-  }
-  .ax__text .expressive-code .ec-section details[open] summary .text {
-    display: inline !important;
-    font-size: 0;
-    letter-spacing: 0;
-  }
-  .ax__text .expressive-code .ec-section details[open] summary .text::before {
-    content: 'fold';
-    font-size: var(--ec-cs-closedFontSize, 0.86rem);
-  }
-  .ax__text .expressive-code.is-folded .frame pre {
-    max-height: 11rem;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(#000 60%, transparent);
-    mask-image: linear-gradient(#000 60%, transparent);
-  }
-  .ax__text .expressive-code > .code-fold {
-    all: unset;
-    cursor: pointer;
-    display: block;
-    margin: 0.5rem 1.1rem 0.6rem;
-    font: 400 0.66rem/1.4 var(--font-din); letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--ultramarine);
-    border-bottom: 1px solid transparent;
-    width: fit-content;
-  }
-  .ax__text .expressive-code > .code-fold:hover,
-  .ax__text .expressive-code > .code-fold:focus-visible {
-    border-bottom-color: currentColor;
-  }
-

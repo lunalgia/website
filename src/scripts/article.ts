@@ -35,48 +35,83 @@ const setup = () => {
     }
   }
 
-  // ---- where you are: the running foot follows the parts and the time left ----
-  const items = [...document.querySelectorAll<HTMLElement>('.toc__list li')]
+  // ---- where you are: the contents mark the part you are in, how far you have read
+  // and the time left; on narrow screens the bar names the part and opens the list ----
+  const toc = ax.querySelector<HTMLElement>('.toc')
+  const items = [...(toc?.querySelectorAll<HTMLElement>('.toc__list li') ?? [])]
   const targets = items.map((li) => document.getElementById(li.dataset.target!))
-  const foot = ax.querySelector<HTMLElement>('.ar')
-  const footN = foot?.querySelector<HTMLElement>('.ar__n')
-  const footT = foot?.querySelector<HTMLElement>('.ar__t')
-  const left = foot?.querySelector<HTMLElement>('.ar__left')
+  const bar = toc?.querySelector<HTMLButtonElement>('.toc__bar')
+  const barN = toc?.querySelector<HTMLElement>('.toc__n')
+  const barT = toc?.querySelector<HTMLElement>('.toc__t')
+  const title = barT?.innerHTML ?? ''
+  const left = toc?.querySelector<HTMLElement>('.toc__left')
   const minutes = Number(ax.dataset.minutes) || 1
   let raf = 0
   let shown = -2
   const update = () => {
     raf = 0
+    if (!toc) return
     const line = innerHeight * 0.3
     let on = -1
     targets.forEach((t, i) => {
       if (t && t.getBoundingClientRect().top <= line) on = i
     })
-    items.forEach((li, i) => li.classList.toggle('is-on', i === on))
     const r = text.getBoundingClientRect()
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * 0.6)))
-    if (foot) {
-      // hidden over the opener and once the text has run out
-      foot.classList.toggle('is-on', r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.6)
-      if (on !== shown) {
-        shown = on
-        const a = items[on]?.querySelector('a')
-        footN!.textContent = on < 0 ? '' : (a?.querySelector('b')?.textContent ?? '')
-        footT!.textContent = on < 0 ? '' : (a?.querySelector('span')?.textContent ?? '')
-      }
-      if (left) left.textContent = p > 0.98 ? 'the end' : `${Math.max(1, Math.ceil(minutes * (1 - p)))} min left`
+    toc.style.setProperty('--p', p.toFixed(4))
+    if (on !== shown) {
+      shown = on
+      items.forEach((li, i) => li.classList.toggle('is-on', i === on))
+      const a = items[on]?.querySelector('a')
+      barN!.textContent = a?.querySelector('b')?.textContent ?? ''
+      if (a) barT!.textContent = a.querySelector('span')?.textContent ?? ''
+      else barT!.innerHTML = title
     }
+    if (left) left.textContent = p > 0.98 ? 'the end' : `${Math.max(1, Math.ceil(minutes * (1 - p)))} min left`
   }
+  const queue = () => (raf ||= requestAnimationFrame(update))
+  update()
+  addEventListener('scroll', queue, { passive: true })
+  addEventListener('resize', queue)
+
+  // the bar's list: opens under it, closes on a choice, outside or on Escape
+  const open = (yes: boolean) => {
+    if (!toc || !bar) return
+    toc.classList.toggle('is-open', yes)
+    bar.setAttribute('aria-expanded', String(yes))
+  }
+  bar?.addEventListener('click', () => open(bar.getAttribute('aria-expanded') !== 'true'))
+  const onDoc = (e: MouseEvent) => toc && !toc.contains(e.target as Node) && open(false)
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || bar?.getAttribute('aria-expanded') !== 'true') return
+    open(false)
+    bar.focus({ preventScroll: true })
+  }
+  document.addEventListener('click', onDoc)
+  document.addEventListener('keydown', onKey)
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      removeEventListener('scroll', queue)
+      removeEventListener('resize', queue)
+      document.removeEventListener('click', onDoc)
+      document.removeEventListener('keydown', onKey)
+    },
+    { once: true },
+  )
+
   // smooth scrolling to a part, through Lenis when it is running
-  document.querySelectorAll<HTMLAnchorElement>('.toc__list a').forEach((a) =>
+  toc?.querySelectorAll<HTMLAnchorElement>('.toc__list a').forEach((a) =>
     a.addEventListener(
       'click',
       (e) => {
+        open(false)
         const el = document.getElementById(a.hash.slice(1))
         const lenis = (window as any).__lenis
         if (!el || !lenis) return
         e.preventDefault()
         e.stopImmediatePropagation()
+        // Lenis keeps the heading's scroll-margin, which clears the bar when there is one
         lenis.scrollTo(el, { offset: -40, duration: 1.1 })
         history.replaceState(history.state, '', a.hash)
       },

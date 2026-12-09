@@ -73,22 +73,6 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
       )
     }
     {
-      parts.length > 1 && (
-        <nav class="toc" aria-label="contents">
-          <ol class="toc__list" role="list">
-            {parts.map((h, i) => (
-              <li data-target={h.slug}>
-                <a href={`#${h.slug}`}>
-                  <b>{roman(i + 1)}</b>
-                  <span>{h.text}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-    {
       pdf && (
         <p class="ah__print">
           <a href={pdf.white} download={`${pdfName}.pdf`}>
@@ -120,12 +104,39 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
 
   <div class="ax" data-sidenotes data-minutes={minutes}>
     {
-      parts.length > 0 && (
-        <p class="ar" aria-hidden="true">
-          <b class="ar__n"></b>
-          <span class="ar__t"></span>
-          <span class="ar__left">{minutes} min left</span>
-        </p>
+      parts.length > 1 && (
+        <nav class="toc" aria-label="contents">
+          {/* narrow screens: a bar under the menu, with the part you are in; it opens the list */}
+          <button class="toc__bar" type="button" aria-expanded="false" aria-controls="toc-list">
+            <svg class="toc__ring" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" pathLength="1" />
+              <circle class="toc__done" cx="10" cy="10" r="8" pathLength="1" />
+            </svg>
+            <span class="toc__now">
+              <b class="toc__n"></b>
+              <span class="toc__t" set:html={emphasize(d.title)} />
+            </span>
+            <svg class="toc__caret" viewBox="0 0 12 8" width="11" height="7" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+              <path d="m1 1.5 5 5 5-5" />
+            </svg>
+          </button>
+          <div class="toc__drop">
+            <div class="toc__in">
+              <p class="toc__head" aria-hidden="true">Contents</p>
+              <ol class="toc__list" id="toc-list" role="list">
+                {parts.map((h, i) => (
+                  <li data-target={h.slug}>
+                    <a href={`#${h.slug}`}>
+                      <b>{roman(i + 1)}</b>
+                      <span>{h.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <p class="toc__left">{minutes} min left</p>
+            </div>
+          </div>
+        </nav>
       )
     }
     <article class="ax__text">
