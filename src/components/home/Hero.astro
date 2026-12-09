@@ -257,14 +257,14 @@ const drawings = [
     gsap.set(quiet, { opacity: 0 })
     spine.classList.add('is-ready')
 
-    const tl = gsap.timeline({ delay: 0.15, defaults: { ease: 'expo.out' } })
-    tl.to(rule, { scaleY: 1, duration: 1.1, ease: 'power3.inOut' }, 0)
-      .to(name, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power3.inOut' }, 0.1)
-      .to(name, { scale: 1, duration: 2.2 }, 0.1)
-      .to(lines, { '--line': 1, duration: 0.9, ease: 'power3.inOut', stagger: 0.09 }, 0.75)
-      .to(words, { yPercent: 0, duration: 1.1, stagger: 0.09 }, 0.9)
-      .to(subs, { opacity: 1, duration: 0.8, ease: 'power2.out', stagger: 0.09 }, 1.25)
-      .to(quiet, { opacity: 1, duration: 0.8, ease: 'power2.out' }, 1.3)
+    const tl = gsap.timeline({ delay: 0.3, defaults: { ease: 'expo.out' } })
+    tl.to(rule, { scaleY: 1, duration: 1.7, ease: 'power3.inOut' }, 0)
+      .to(name, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.4, ease: 'power2.inOut' }, 0.2)
+      .to(name, { scale: 1, duration: 3.4 }, 0.2)
+      .to(lines, { '--line': 1, duration: 1.3, ease: 'power3.inOut', stagger: 0.16 }, 1.5)
+      .to(words, { yPercent: 0, duration: 1.6, stagger: 0.16 }, 1.75)
+      .to(subs, { opacity: 1, duration: 1.1, ease: 'power2.out', stagger: 0.16 }, 2.2)
+      .to(quiet, { opacity: 1, duration: 1.1, ease: 'power2.out' }, 2.4)
 
     const finish = () => {
       off()
@@ -559,12 +559,16 @@ const drawings = [
     overflow: hidden;
     outline: none;
   }
-  /* the name runs up the spine, larger than it: the spine's edges crop it */
+  /* The name runs up the spine, a little longer than the screen is tall and
+     thicker than the spine, so the spine's edges crop it. Its start (the L's
+     swash) is kept whole just above the bottom; the bleed is all at the top,
+     where the name runs off the screen. */
   .spine__name {
+    --len: 104svh;
     position: absolute;
     left: 40%;
-    top: 50%;
-    width: 116svh;
+    top: calc(100% - 2.5svh - var(--len) / 2);
+    width: var(--len);
     max-width: none;
     height: auto;
     translate: -50% -50%;
