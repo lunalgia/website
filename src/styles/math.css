@@ -418,3 +418,17 @@ body {
 math .mathbb-greek mi {
   text-transform: none;
 }
+
+/* inline maths with the punctuation after it (src/lib/markdown/math.mjs): one unit */
+.math-glue {
+  white-space: nowrap;
+}
+
+/* Garamond-Math's set relations stand barely taller than an x and its × is lighter than
+   its +: set larger, to stand with the capitals around them (src/lib/markdown/math.mjs) */
+math .mo-set {
+  font-size: 1.15em;
+}
+math .mo-times {
+  font-size: 1.25em;
+}
