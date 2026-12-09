@@ -103,21 +103,42 @@
   .ah__print a {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.9rem;
     color: var(--ultramarine);
     text-decoration: none;
   }
-  /* the paper itself, as a printer's swatch: a plain chip in A4's proportions */
+  /* a page in miniature: A4's proportions, a turned-down corner, a few lines of text */
   .ah__sheet {
+    --paper: #fff;
+    position: relative;
     flex: none;
-    width: 1.1rem;
+    width: 1.9rem;
     aspect-ratio: 1 / 1.414;
-    background: #fff;
-    outline: 1px solid rgb(2 8 135 / 0.5);
-    outline-offset: 2px;
+    background:
+      linear-gradient(rgb(2 8 135 / 0.45) 0 0) 22% 26% / 45% 1.5px no-repeat,
+      repeating-linear-gradient(rgb(2 8 135 / 0.28) 0 1px, transparent 1px 4px) 50% 72% / 60% 38% no-repeat,
+      var(--paper);
+    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+    box-shadow: 0 0 0 1px rgb(2 8 135 / 0.25) inset;
+    transition:
+      translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      rotate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .ah__sheet::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: linear-gradient(225deg, transparent 50%, color-mix(in oklab, var(--paper) 78%, var(--ultramarine)) 50%);
   }
   .is-colour .ah__sheet {
-    background: linear-gradient(var(--lavender) 0 62%, var(--ultramarine) 0);
+    --paper: var(--mist);
+    background:
+      linear-gradient(var(--ultramarine) 0 0) 22% 26% / 45% 1.5px no-repeat,
+      repeating-linear-gradient(rgb(2 8 135 / 0.5) 0 1px, transparent 1px 4px) 50% 72% / 60% 38% no-repeat,
+      linear-gradient(160deg, #b9b0dc, var(--lavender));
   }
   .ah__pl {
     display: grid;
@@ -133,6 +154,10 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     opacity: 0.75;
+  }
+  .ah__print a:is(:hover, :focus-visible) .ah__sheet {
+    translate: 0 -0.25rem;
+    rotate: -4deg;
   }
   .ah__print a:is(:hover, :focus-visible) .ah__pl b {
     background-size: 100% 1px;
