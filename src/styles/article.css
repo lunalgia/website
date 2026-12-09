@@ -35,7 +35,7 @@
   .ah {
     --g: max(4vw, 1.25rem);
     display: grid;
-    grid-template-columns: minmax(1.25rem, 1fr) 15rem minmax(0, 37rem) minmax(1.25rem, 0.7fr);
+    grid-template-columns: minmax(1.25rem, 1fr) 19rem minmax(0, 39rem) minmax(1.25rem, 0.7fr);
     column-gap: 3rem;
     padding-top: 5.6rem;
     color: var(--ultramarine);
@@ -85,10 +85,36 @@
     text-align: right;
     text-transform: uppercase;
   }
+  /* the printed copies: two plates, centred under the opener */
+  .ah > .ah__print {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin: clamp(2.5rem, 6vh, 4rem) 0 0;
+  }
   .ah__print a {
-    color: inherit;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.2rem 0.65rem;
+    border: 1px solid var(--ultramarine);
+    font: 0.66rem/1 var(--font-din);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ultramarine);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .ah__print a::before {
+    content: '↓';
+    font: 0.9rem/1 var(--font-body);
+  }
+  .ah__print a:is(:hover, :focus-visible) {
+    background: var(--ultramarine);
+    color: var(--lavender);
   }
   /* the standfirst: Instrument, as large as a cover line, its first letter an initial */
   .ah__d {
@@ -147,8 +173,8 @@
   /* ---------- the page: notes | text, right of centre, as on a book page ----------
      the notes take the wide left margin; the right one is left open */
   .ax {
-    --text: 37rem;
-    --side: 15rem;
+    --text: 39rem;
+    --side: 19rem;
     --gap: 3rem;
     position: relative;
     display: grid;
@@ -807,7 +833,7 @@
      each with its title, its standfirst and its date */
   .aa {
     display: grid;
-    grid-template-columns: minmax(1.25rem, 1fr) 15rem minmax(0, 37rem) minmax(1.25rem, 0.7fr);
+    grid-template-columns: minmax(1.25rem, 1fr) 19rem minmax(0, 39rem) minmax(1.25rem, 0.7fr);
     column-gap: 3rem;
     padding: 2rem 0 6rem;
     color: var(--ultramarine);
@@ -888,7 +914,7 @@
     .ah,
     .ax,
     .aa {
-      grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 38rem) minmax(1.25rem, 1fr);
+      grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 40rem) minmax(1.25rem, 1fr);
       column-gap: 0;
     }
     .ah > :is(.toc, .ah__fig) {

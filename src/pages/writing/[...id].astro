@@ -65,14 +65,6 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
         <span>{no && `Nº ${String(no).padStart(2, '0')} · `}{kind}{d.author && ` · by ${d.author}`}</span>
         <span>{date}</span>
         <span>{d.tags.length > 0 && `${d.tags.join(', ')} · `}{minutes} min</span>
-        {
-          pdf && (
-            <span class="ah__print">
-              <a href={pdf.white} download={`${pdfName}.pdf`}>PDF</a> ·{' '}
-              <a href={pdf.colour} download={`${pdfName} (colour).pdf`}>PDF in colour</a>
-            </span>
-          )
-        }
       </p>
     </div>
     {
@@ -94,6 +86,14 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
             ))}
           </ol>
         </nav>
+      )
+    }
+    {
+      pdf && (
+        <p class="ah__print">
+          <a href={pdf.white} download={`${pdfName}.pdf`}>PDF</a>
+          <a href={pdf.colour} download={`${pdfName} (colour).pdf`}>PDF in colour</a>
+        </p>
       )
     }
     {
