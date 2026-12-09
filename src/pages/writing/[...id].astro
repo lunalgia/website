@@ -43,6 +43,10 @@ const pdf = existsSync(path.join(process.cwd(), 'public', pdfAt(''))) &&
   existsSync(path.join(process.cwd(), 'public', pdfAt('-colour'))) && { white: pdfAt(''), colour: pdfAt('-colour') }
 // the saved file's name: the title, without characters some systems refuse in file names
 const pdfName = plain(d.title).replace(/[\\/:*?"<>|]/g, '').trim()
+// the piece's number, counting from the first; unlisted pieces have none
+const no = (await getPosts()).slice().reverse().findIndex((p) => p.id === post.id) + 1 || undefined
+// a one-word description ("Notes") is a label, not a standfirst
+const dek = d.description && d.description.trim().split(/\s+/).length > 2 ? d.description : undefined
 const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 7h32M27 1l6 6-6 6"/></svg>'
 ---
 
@@ -54,23 +58,60 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
   </script>
 
   <header class="ah" id="top">
-    <p class="ah__k">{kind}{d.author && ` · BY ${d.author.toUpperCase()}`} · {date}</p>
-    <h1 class="ah__t" set:html={emphasize(d.title)} />
-    <p class="ah__k">
-      <span>{words.toLocaleString('en-GB')} WORDS · {minutes} MIN</span>{d.tags.length > 0 && <span> · FILED UNDER {d.tags.join(', ').toUpperCase()}</span>}
+    <p class="ah__run">
+      <span>{SITE.title} · Writing</span>
+      {d.tags.length > 0 && <span class="ah__run-mid">{d.tags.join(' · ')}</span>}
+      {no && <span>Nº {String(no).padStart(2, '0')}</span>}
     </p>
-    {
-      pdf && (
-        <p class="ah__print">
-          <a href={pdf.white} download={`${pdfName}.pdf`}>PDF FOR PRINTING</a> ·{' '}
-          <a href={pdf.colour} download={`${pdfName} (colour).pdf`}>PDF IN COLOUR</a>
-        </p>
-      )
-    }
+    <div class="ah__open">
+      {no && <span class="ah__no" aria-hidden="true">{String(no).padStart(2, '0')}</span>}
+      <h1 class="ah__t" set:html={emphasize(d.title)} />
+    </div>
+    <div class="ah__low">
+      <dl class="ah__cred">
+        <dt>{kind}</dt>
+        <dd>{date.charAt(0) + date.slice(1).toLowerCase()}</dd>
+        {d.author && (<><dt>By</dt><dd>{d.author}</dd></>)}
+        {d.tags.length > 0 && (<><dt>Filed</dt><dd>{d.tags.join(', ')}</dd></>)}
+        <dt>Length</dt>
+        <dd>{words.toLocaleString('en-GB')} words · {minutes} min</dd>
+        {
+          pdf && (
+            <>
+              <dt>Print</dt>
+              <dd class="ah__print">
+                <a href={pdf.white} download={`${pdfName}.pdf`}>white</a> ·{' '}
+                <a href={pdf.colour} download={`${pdfName} (colour).pdf`}>in colour</a>
+              </dd>
+            </>
+          )
+        }
+      </dl>
+      <div class="ah__right">
+        {dek && <p class="ah__d">{dek}</p>}
+        {
+          parts.length > 0 && (
+            <nav class="toc" aria-label="contents">
+              <p class="toc__h">In this piece</p>
+              <ol class="toc__list" role="list">
+                {parts.map((h, i) => (
+                  <li data-target={h.slug}>
+                    <a href={`#${h.slug}`}>
+                      <b>{roman(i + 1)}</b>
+                      <span>{h.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+      </div>
+    </div>
     {
       d.image && (
         <figure class="ah__fig">
-          <Image src={d.image} alt="" widths={[800, 1200, 1600]} sizes="(min-width: 900px) 52rem, 92vw" loading="eager" />
+          <Image src={d.image} alt="" widths={[800, 1200, 1600, 2000]} sizes="(min-width: 1180px) 68rem, 100vw" loading="eager" />
           {d.imageCaption && <figcaption>{d.imageCaption}</figcaption>}
         </figure>
       )
@@ -80,33 +121,11 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
   <div class="ax" data-sidenotes data-minutes={minutes}>
     {
       parts.length > 0 && (
-        <nav class="toc" aria-label="contents">
-          <div class="toc__in">
-            <p class="toc__h">CONTENTS</p>
-            <ol class="toc__list" role="list">
-              {opens && (
-                <li data-target="top">
-                  <a href="#top">
-                    <b>0</b>
-                    <span>Opening</span>
-                  </a>
-                </li>
-              )}
-              {parts.map((h, i) => (
-                <li data-target={h.slug}>
-                  <a href={`#${h.slug}`}>
-                    <b>{roman(i + 1)}</b>
-                    <span>{h.text}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-            <div class="toc__bar">
-              <i />
-            </div>
-            <p class="toc__left">{minutes} MIN LEFT</p>
-          </div>
-        </nav>
+        <p class="ar" aria-hidden="true">
+          <b class="ar__n"></b>
+          <span class="ar__t"></span>
+          <span class="ar__left">{minutes} min left</span>
+        </p>
       )
     }
     <article class="ax__text">
