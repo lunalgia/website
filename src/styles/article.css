@@ -5,104 +5,104 @@
 @layer theme, base, components, utilities;
 @import './math.css';
 
+/* Georg Duffner's EB Garamond Initials (OFL, see src/assets/fonts/EBGaramond-Initials-OFL.txt),
+   built from github.com/georgd/EB-Garamond-Initials and cut to A–Z: the ornament (F1) and
+   the letter (F2) as two fonts, so each can take its own colour. Each glyph is an exact em
+   square on the baseline, so the font size is the block's size. */
+@font-face {
+  font-family: 'Initials Ornament';
+  src: url('../assets/fonts/EBGaramond-InitialsF1.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Initials Letter';
+  src: url('../assets/fonts/EBGaramond-InitialsF2.woff2') format('woff2');
+  font-display: block;
+}
+/* parts are numbered in words, written large in Louise behind their headings */
+@counter-style part-words {
+  system: fixed;
+  symbols: 'One' 'Two' 'Three' 'Four' 'Five' 'Six' 'Seven' 'Eight' 'Nine' 'Ten' 'Eleven' 'Twelve';
+  suffix: '';
+  fallback: upper-roman;
+}
+
 
 @layer components {
-  /* ---------- the opener: a magazine feature's first spread ----------
-     a running head, the title huge and off-centre over the piece's number in
-     outline, then a rule with the credits on the left and the standfirst and
-     contents on the right */
+  /* ---------- the opener, after a magazine's folio ----------
+     a small title with the credits across from it, then the standfirst, very large,
+     opening with an initial; the contents and the cover under it */
   .ah {
-    --g: clamp(1rem, 4vw, 3.5rem);
-    padding: 5.2rem var(--g) 0;
+    --g: max(4vw, 1.25rem);
+    display: grid;
+    grid-template-columns: minmax(1.25rem, 1fr) 15rem minmax(0, 37rem) minmax(1.25rem, 0.7fr);
+    column-gap: 3rem;
+    padding-top: 5.6rem;
     color: var(--ultramarine);
   }
-  .ah__run {
+  .ah > * {
+    grid-column: 1 / -1;
+    padding-inline: var(--g);
+  }
+  /* the contents and the cover line up with the text and its notes */
+  .ah > :is(.toc, .ah__fig) {
+    grid-column: 2 / 4;
+    padding-inline: 0;
+  }
+  .ah__top {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid rgb(2 8 135 / 0.35);
-    font: 0.64rem/1.5 var(--font-din);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .ah__open {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-height: min(68svh, 46rem);
-    padding-top: clamp(2.5rem, 6vw, 4rem);
-  }
-  /* the number, drawn in outline behind the title */
-  .ah__no {
-    grid-area: 1 / 1;
-    justify-self: end;
-    align-self: start;
-    margin-right: -0.04em;
-    font: 400 clamp(10rem, 34vw, 30rem) / 0.78 var(--font-display);
-    letter-spacing: -0.04em;
-    color: transparent;
-    -webkit-text-stroke: 1px rgb(2 8 135 / 0.42);
-    pointer-events: none;
-    user-select: none;
+    align-items: start;
+    gap: 2rem;
   }
   /* the post's own title is the one place for Louise (Luna Delabre and Camille Depalle's
      revival of Ange Degheest's lettering, Velvetyne; OFL, see src/assets/fonts/Louise-OFL.txt). A connected script: no tracking, and no
-     synthetic italic for *emphasis*, which would only slant the joins.
-     Lines after the first step in, like a title set by hand on a cover. */
+     synthetic italic for *emphasis*, which would only slant the joins. */
   .ah__t {
-    grid-area: 1 / 1;
-    position: relative;
-    max-width: 15ch;
-    margin: 0 0 0.12em -0.04em;
-    padding-left: 0.9em;
-    text-indent: -0.9em;
-    font: 400 clamp(3.6rem, 10.5vw, 10.5rem) / 1.08 var(--font-louise);
+    max-width: 16ch;
+    margin: 0;
+    font: 400 clamp(2.6rem, 5vw, 4.8rem) / 1.12 var(--font-louise);
     letter-spacing: 0;
+    text-wrap: balance;
   }
   .ah__t em {
     font-style: normal;
   }
-  .ah__low {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-    gap: 1.6rem var(--g);
-    padding: 1.3rem 0 0;
-    border-top: 1.5px solid var(--ultramarine);
+  /* without a standfirst the title takes its place, and its size */
+  .ah--plain .ah__t {
+    max-width: 12ch;
+    margin-top: clamp(1rem, 5vh, 3rem);
+    font-size: clamp(3.6rem, 9vw, 9rem);
+    line-height: 1.06;
   }
-  .ah__cred {
+  .ah__meta {
+    flex: none;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.3rem 1.2rem;
-    align-content: start;
-    margin: 0;
-  }
-  .ah__cred dt {
-    font: 0.6rem/2.1 var(--font-din);
+    justify-items: end;
+    margin: 0.5rem 0 0;
+    font: 0.64rem/1.85 var(--font-din);
     letter-spacing: 0.18em;
+    text-align: right;
     text-transform: uppercase;
   }
-  .ah__cred dd {
-    margin: 0;
-    font: italic 1.02rem/1.6 var(--font-body);
-    color: #11135a;
+  .ah__print a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
-  .ah__right {
-    display: grid;
-    gap: 1.8rem;
-    align-content: start;
-  }
-  /* the standfirst: Instrument at a size between text and title, loosely led */
+  /* the standfirst: Instrument, as large as a cover line, its first letter an initial */
   .ah__d {
-    margin: 0;
-    max-width: 26em;
-    font: italic 400 clamp(1.4rem, 2.5vw, 2rem) / 1.26 var(--font-display);
+    max-width: 22em;
+    margin: clamp(3.5rem, 11vh, 7rem) 0 0;
+    font: 400 clamp(2rem, 4.6vw, 4.5rem) / 1.08 var(--font-display);
     color: #11135a;
     text-wrap: pretty;
   }
+  .ah__d em {
+    color: var(--ultramarine);
+  }
   .ah__fig {
-    max-width: 68rem;
-    margin: clamp(2.5rem, 6vw, 4.5rem) auto 0;
+    margin: clamp(3rem, 7vw, 5rem) 0 0;
   }
   .ah__fig img {
     display: block;
@@ -115,28 +115,57 @@
     color: #11135a;
   }
 
-  /* ---------- the page: a margin for part numbers | text | notes ----------
-     the text sits left of centre, as on a book page; notes take the wide right margin */
+  /* ---------- initials: Duffner's ornament under his letter ---------- */
+  .ini {
+    --sz: calc(4lh - 0.3lh);
+    float: left;
+    display: grid;
+    width: var(--sz);
+    height: var(--sz);
+    margin: 0.3lh 0.8rem 0 0;
+    text-indent: 0;
+  }
+  /* lh in the layers' size is the paragraph's line, through .ini */
+  .ini::before,
+  .ini::after {
+    content: attr(data-l);
+    grid-area: 1 / 1;
+    font-size: var(--sz);
+    line-height: 1;
+    font-variant: normal;
+    letter-spacing: 0;
+  }
+  .ini::before {
+    font-family: 'Initials Ornament';
+    color: rgb(17 19 90 / 0.42);
+  }
+  .ini::after {
+    font-family: 'Initials Letter';
+    color: var(--ultramarine);
+  }
+
+  /* ---------- the page: notes | text, right of centre, as on a book page ----------
+     the notes take the wide left margin; the right one is left open */
   .ax {
-    --text: 36rem;
-    --left: 7.5rem;
-    --side: 16rem;
-    --gap: clamp(2.5rem, 3.6vw, 3.75rem);
+    --text: 37rem;
+    --side: 15rem;
+    --gap: 3rem;
     position: relative;
     display: grid;
-    grid-template-columns:
-      minmax(1.25rem, 1fr) var(--left) minmax(0, var(--text))
-      var(--side) minmax(1.25rem, 1.6fr);
+    grid-template-columns: minmax(1.25rem, 1fr) var(--side) minmax(0, var(--text)) minmax(1.25rem, 0.7fr);
     column-gap: var(--gap);
-    padding: clamp(3.5rem, 6vw, 5.5rem) 0 4rem;
+    padding: clamp(4rem, 8vw, 6rem) 0 3rem;
     color: #11135a;
+    /* the pull quote's band runs to the page's edge, and no further */
+    overflow-x: clip;
   }
   .ax__text {
     grid-column: 3;
     grid-row: 1;
     min-width: 0;
+    isolation: isolate;
     counter-reset: env part;
-    font: 1.22rem/1.62 var(--font-body);
+    font: 1.2rem/1.62 var(--font-body);
     hyphens: auto;
     -webkit-hyphens: auto;
   }
@@ -146,53 +175,31 @@
   .ax__text > p {
     text-align: justify;
   }
+  /* paragraphs run on as in a book: no gap, the next one indented */
+  .ax__text > p:has(+ p) {
+    margin-bottom: 0;
+  }
+  .ax__text > p + p {
+    text-indent: 1.5em;
+  }
   /* broken by Knuth–Plass (src/scripts/justify.ts): its hyphens only */
   .ax__text > p.is-tex {
     hyphens: manual;
     -webkit-hyphens: manual;
   }
-  /* without JS: a plain initial; with it, src/scripts/article.ts sets the boxed one */
+  /* without JS: a plain initial; with it, src/scripts/article.ts sets Duffner's */
   .ax__text > p:first-of-type:not(.has-initial)::first-letter {
     float: left;
     margin: 0.06em 0.08em 0 0;
     font: 400 4.6em/0.78 var(--font-display);
     color: var(--ultramarine);
   }
-  /* the initial: a capital in a printer's block, as in old books. The letter is EB
-     Garamond's own (every letter exists); the block is mist, engraved with fine
-     cross-hatching that clears around the letter, inside a double frame, with a hard
-     shadow like a woodcut pressed slightly off register */
-  .initial {
-    --s: 4;
-    float: left;
-    display: grid;
-    place-items: center;
-    width: calc(var(--s) * 1lh - 0.3lh);
-    height: calc(var(--s) * 1lh - 0.3lh);
-    margin: 0.32lh 0.75rem 0 0;
-    border: 1px solid var(--ultramarine);
-    outline: 1px solid var(--ultramarine);
-    outline-offset: -5px;
-    background:
-      radial-gradient(closest-side, var(--mist) 58%, transparent 100%),
-      repeating-linear-gradient(45deg, rgb(2 8 135 / 0.3) 0 0.7px, transparent 0.7px 4px),
-      repeating-linear-gradient(-45deg, rgb(2 8 135 / 0.16) 0 0.7px, transparent 0.7px 4px),
-      var(--mist);
-    box-shadow: 5px 5px 0 var(--ultramarine);
-    color: var(--ultramarine);
-    text-indent: 0;
-  }
-  /* sized from the text's line (lh here is the paragraph's), and set a hair above
-     the block's centre, where the letter's optical centre is */
-  .initial > span {
-    font: 500 calc(var(--s) * 0.72lh) / 1 var(--font-body);
-    font-feature-settings: 'lnum';
-    translate: 0 0.04em;
-  }
-  /* the rest of the first line in small capitals, as a lead-in */
-  .ax__text > p.has-initial::first-line {
+  /* the rest of the first line in small capitals, as a lead-in; so too the first line
+     after each part's heading */
+  .ax__text > p.has-initial::first-line,
+  .ax__text > h2:not(#footnote-label) + p::first-line {
     font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--ultramarine);
   }
   .ax__text a {
@@ -204,14 +211,14 @@
     font-weight: 600;
   }
 
-  /* parts: a large italic heading on a hairline, its number hanging in the left margin */
+  /* parts: a frieze (one of Duffner's ornaments between hairlines), then the heading in
+     Instrument italic, laid across its number written large and pale in Louise */
   .ax__text > h2:not(#footnote-label) {
     counter-increment: part;
     position: relative;
-    margin: 5.5rem 0 2.2rem;
-    padding-top: 1.3rem;
-    border-top: 1px solid rgb(2 8 135 / 0.35);
-    font: italic 400 clamp(2.3rem, 3.6vw, 3.2rem) / 1.02 var(--font-display);
+    margin: 5rem 0 1.8rem;
+    padding: 7.2rem 0 0 1.6rem;
+    font: italic 400 clamp(2.3rem, 3.4vw, 3rem) / 1.02 var(--font-display);
     letter-spacing: -0.01em;
     color: var(--ultramarine);
     hyphens: manual;
@@ -219,13 +226,28 @@
     scroll-margin-top: 3rem;
   }
   .ax__text > h2:not(#footnote-label)::before {
-    content: counter(part, upper-roman);
+    content: counter(part, part-words);
     position: absolute;
-    top: 1.1rem;
-    right: calc(100% + var(--gap));
-    font: 400 clamp(3.4rem, 4.6vw, 4.6rem) / 0.8 var(--font-display);
-    letter-spacing: -0.01em;
+    z-index: -1;
+    left: 0;
+    top: 2.6rem;
+    font: 400 clamp(5.5rem, 8vw, 7.6rem) / 1 var(--font-louise);
+    font-style: normal;
+    letter-spacing: 0;
+    color: rgb(2 8 135 / 0.2);
     white-space: nowrap;
+    pointer-events: none;
+  }
+  .ax__text > h2:not(#footnote-label)::after {
+    content: 'O';
+    position: absolute;
+    inset: 0 0 auto;
+    font: 400 2.8rem/1 'Initials Ornament';
+    font-style: normal;
+    text-align: center;
+    color: rgb(17 19 90 / 0.42);
+    background: linear-gradient(90deg, rgb(2 8 135 / 0.35) calc(50% - 2.6rem), transparent 0 calc(50% + 2.6rem), rgb(2 8 135 / 0.35) 0)
+      0 50% / 100% 1px no-repeat;
   }
   .ax__text > h3 {
     margin: 2.6rem 0 0.9rem;
@@ -412,23 +434,29 @@
   :is(.sidenote__body, .fn-pop, .ax__text .footnotes) .quote__by em {
     font-style: normal;
   }
+  /* the pull quote breaks the column: an ultramarine band from the left edge of the
+     page to the text's right edge */
   .ax__text .env--pull {
     position: relative;
-    margin: 3.4rem 0 3.4rem calc(-1 * (var(--left) + var(--gap)));
-    padding: 1.6rem 0 0;
-    border-top: 1.5px solid var(--ultramarine);
-    font: 400 clamp(2rem, 3vw, 2.7rem) / 1.12 var(--font-display);
-    color: var(--ultramarine);
+    margin: 3.8rem 0;
+    padding: 2.2rem 2.2rem 2.2rem 0;
+    background: var(--ultramarine);
+    font: italic 400 clamp(1.9rem, 3vw, 2.8rem) / 1.12 var(--font-display);
+    color: var(--lavender);
     text-wrap: balance;
     text-align: left;
+    hyphens: manual;
   }
   .ax__text .env--pull::before {
-    content: '“';
+    content: '';
     position: absolute;
-    left: -0.5em;
-    top: 1.6rem;
-    font-size: 1em;
-    line-height: inherit;
+    inset: 0 100% 0 auto;
+    width: 100vw;
+    background: inherit;
+  }
+  .ax__text .env--pull .quote__by,
+  .ax__text .env--pull a {
+    color: var(--mist);
   }
   .ax__text .env--pull p {
     margin: 0;
@@ -617,7 +645,7 @@
 
   /* ---------- sidenotes: a number and a hairline ---------- */
   .sidenote-rail {
-    grid-column: 4;
+    grid-column: 2;
     grid-row: 1;
     position: relative;
   }
@@ -625,9 +653,10 @@
     position: absolute;
     left: 0;
     right: 0;
-    padding-left: 0.9rem;
-    border-left: 1px solid rgb(2 8 135 / 0.3);
-    font: 0.9rem/1.48 var(--font-body);
+    padding-right: 0.9rem;
+    border-right: 1px solid rgb(2 8 135 / 0.22);
+    font: 0.88rem/1.46 var(--font-body);
+    text-align: right;
     color: #23256a;
     transition:
       border-color 0.3s,
@@ -648,8 +677,8 @@
   }
   .sidenote__body blockquote {
     margin: 0.4em 0;
-    padding-left: 0.7rem;
-    border-left: 1px solid rgb(2 8 135 / 0.3);
+    padding-right: 0.7rem;
+    border-right: 1px solid rgb(2 8 135 / 0.3);
   }
   .sidenote__body a {
     color: var(--ultramarine);
@@ -671,7 +700,7 @@
     border-bottom: 1px solid;
   }
   .sidenote.is-active {
-    border-left-color: var(--ultramarine);
+    border-right-color: var(--ultramarine);
     color: #11135a;
   }
   .sidenote.is-flash {
@@ -701,54 +730,48 @@
     align-items: baseline;
   }
 
-  /* ---------- contents: in the opener, under the standfirst ---------- */
-  .toc__h {
-    margin: 0 0 0.6rem;
-    font: 0.6rem/1.5 var(--font-din);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+  /* ---------- contents: one quiet line under the standfirst ---------- */
+  .toc {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
   }
   .toc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 2rem;
     margin: 0;
-    padding: 0;
+    padding: 0.8rem 0 0;
     list-style: none;
-    columns: 2 14rem;
-    column-gap: 2rem;
-  }
-  .toc__list li {
-    break-inside: avoid;
+    border-top: 1px solid rgb(2 8 135 / 0.35);
   }
   .toc__list a {
-    display: grid;
-    grid-template-columns: 2.4rem 1fr;
+    display: flex;
     align-items: baseline;
-    padding: 0.28rem 0;
+    gap: 0.6rem;
     text-decoration: none;
-    border-bottom: 1px solid rgb(2 8 135 / 0.18);
-    transition: border-color 0.25s;
-  }
-  .toc__list a:hover,
-  .toc__list a:focus-visible {
-    border-bottom-color: var(--ultramarine);
   }
   .toc__list b {
-    font: 400 0.64rem var(--font-din);
-    letter-spacing: 0.12em;
+    font: 400 0.62rem var(--font-din);
+    letter-spacing: 0.14em;
   }
   .toc__list span {
     font: italic 1.12rem/1.3 var(--font-display);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s;
+  }
+  .toc__list a:is(:hover, :focus-visible) span {
+    background-size: 100% 1px;
   }
 
   /* ---------- running foot: where you are, as a magazine's folio ---------- */
   .ar {
     position: fixed;
     z-index: 20;
-    left: clamp(1rem, 2.4vw, 2.2rem);
+    right: clamp(2.4rem, 4vw, 4rem);
     bottom: 1.3rem;
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
-    max-width: calc(var(--left) + 10rem);
+    max-width: 22rem;
     margin: 0;
     color: var(--ultramarine);
     opacity: 0;
@@ -763,7 +786,7 @@
     translate: 0 0;
   }
   .ar__n {
-    font: 400 1.5rem/1 var(--font-display);
+    font: 400 1.5rem/1 var(--font-louise);
   }
   .ar__t {
     overflow: hidden;
@@ -779,123 +802,181 @@
     opacity: 0.7;
   }
 
-  /* ---------- after the text ---------- */
+  /* ---------- after the text: the neighbouring pieces, as a two-page spread ----------
+     a double rule, then older and newer side by side across the notes and the text,
+     each with its title, its standfirst and its date */
   .aa {
-    max-width: calc(37rem + 4vw);
-    margin: 0 auto;
-    padding: 0 max(1.25rem, 2vw) 6rem;
+    display: grid;
+    grid-template-columns: minmax(1.25rem, 1fr) 15rem minmax(0, 37rem) minmax(1.25rem, 0.7fr);
+    column-gap: 3rem;
+    padding: 2rem 0 6rem;
     color: var(--ultramarine);
   }
-  .aa__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 2.4rem;
+  .aa > * {
+    grid-column: 2 / 4;
   }
-  .aa__tags span {
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgb(2 8 135 / 0.4);
-    font: 0.62rem var(--font-din);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+  .aa__filed {
+    margin: 0 0 1.2rem;
+    font: 500 1rem var(--font-body);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
   }
   .aa__nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-top: 1.2rem;
-    border-top: 1.5px solid var(--ultramarine);
-  }
-  .aa__nav a {
     display: grid;
-    gap: 0.5rem;
-    max-width: 48%;
-    text-decoration: none;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1.5px solid var(--ultramarine);
+    border-bottom: 1px solid rgb(2 8 135 / 0.35);
+    box-shadow: inset 0 3px 0 -2px rgb(2 8 135 / 0.35);
   }
-  .aa__nav a:last-child:not(:first-child) {
-    margin-left: auto;
+  .aa__c {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.8rem 2rem 2rem 0;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+  .aa__c--newer {
+    grid-column: 2;
+    align-items: end;
+    padding: 1.8rem 0 2rem 2rem;
+    border-left: 1px solid rgb(2 8 135 / 0.35);
     text-align: right;
-    justify-items: end;
+  }
+  .aa__c--older {
+    grid-row: 1;
+  }
+  .aa__c--all .aa__t {
+    opacity: 0.6;
   }
   .aa__k {
     display: flex;
     align-items: center;
     gap: 0.8rem;
-    font: 0.66rem var(--font-din);
+    font: 0.62rem var(--font-din);
     letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
   .aa__t {
-    font: italic 400 1.7rem/1.1 var(--font-display);
+    font: italic 400 clamp(1.7rem, 2.6vw, 2.3rem) / 1.05 var(--font-display);
+    text-wrap: balance;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.4s;
+  }
+  .aa__c--newer .aa__t {
+    background-position: 100% 100%;
+  }
+  .aa__c:is(:hover, :focus-visible) .aa__t {
+    background-size: 100% 1px;
+  }
+  .aa__d {
+    max-width: 24em;
+    font: 0.98rem/1.45 var(--font-body);
+    color: #11135a;
+    text-wrap: pretty;
+  }
+  .aa__m {
+    margin-top: auto;
+    font: 0.58rem var(--font-din);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.75;
   }
 
   /* ---------- narrower screens: one column, notes open under the line ---------- */
   @media (max-width: 1179px) {
-    .ax {
-      grid-template-columns: minmax(1.25rem, 1fr) minmax(0, var(--text)) minmax(1.25rem, 1fr);
-      padding-top: 3rem;
+    .ah,
+    .ax,
+    .aa {
+      grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 38rem) minmax(1.25rem, 1fr);
+      column-gap: 0;
     }
-    .ax__text {
+    .ah > :is(.toc, .ah__fig) {
+      grid-column: 2;
+    }
+    .ax__text,
+    .aa > * {
       grid-column: 2;
     }
     .sidenote-rail,
     .ar {
       display: none;
     }
-    /* part numbers stand over their headings */
-    .ax__text > h2:not(#footnote-label)::before {
-      position: static;
-      display: block;
-      margin-bottom: 0.9rem;
-      font-size: 3rem;
-    }
     .ax__text .env--pull {
-      margin-left: 0;
+      padding-right: 1.25rem;
     }
-    .ax__text .env--pull::before {
-      position: static;
+    .ax__text .env--pull::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 100%;
+      width: 100vw;
+      background: inherit;
     }
   }
   @media (max-width: 760px) {
     .ah {
-      padding-top: 4.6rem;
+      padding-top: 4.4rem;
     }
-    .ah__run-mid {
-      display: none;
+    .ah > * {
+      padding-inline: 1.25rem;
     }
-    .ah__open {
-      min-height: 0;
-      padding-top: 1.6rem;
+    .ah__top {
+      display: block;
     }
-    .ah__no {
-      font-size: 11rem;
-      margin-top: 0.2rem;
+    .ah__meta {
+      justify-items: start;
+      margin-top: 1rem;
+      text-align: left;
     }
-    .ah__t {
-      padding-top: 5.2rem;
-      font-size: clamp(3.1rem, 15vw, 4.6rem);
+    .ah--plain .ah__t {
+      font-size: clamp(3.2rem, 16vw, 4.6rem);
     }
-    .ah__low {
-      grid-template-columns: minmax(0, 1fr);
+    .ah__d {
+      margin-top: 2.6rem;
+      font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+      line-height: 1.1;
     }
-    .ah__right {
-      order: -1;
+    .ah > .ah__fig {
+      grid-column: 1 / -1;
+    }
+    .ax__text {
+      font-size: 1.14rem;
     }
     .ax__text > p {
       text-align: left;
     }
-    .initial {
-      --s: 3;
+    .ax__text .ini {
+      --sz: calc(3lh - 0.3lh);
       margin-right: 0.6rem;
+    }
+    .ax__text > h2:not(#footnote-label) {
+      margin-top: 4rem;
+      padding: 6.2rem 0 0 1rem;
+    }
+    .ax__text > h2:not(#footnote-label)::before {
+      left: 0;
+      top: 2.4rem;
+      font-size: 5.4rem;
+    }
+    .aa__nav {
+      grid-template-columns: 1fr;
+    }
+    .aa__c,
+    .aa__c--newer {
+      grid-column: 1;
+      align-items: start;
+      padding: 1.5rem 0;
+      border-left: 0;
+      text-align: left;
+    }
+    .aa__c--newer {
+      grid-row: 2;
+      border-top: 1px solid rgb(2 8 135 / 0.35);
     }
   }
 }
 
 @layer components {
-  .ah__print a {
-    color: inherit;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.16em;
-  }
   .ax__src {
     display: none;
   }
@@ -972,8 +1053,6 @@
   .fn-pop,
   .toc,
   .ar,
-  .ah__no,
-  .ah__run,
   .sidenote-rail,
   .aa,
   .ah__print,
@@ -1001,9 +1080,24 @@
     margin: 5mm 0 4mm;
     font-size: 34pt;
   }
-  .initial {
+  .ini {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  .ah__top {
+    display: block;
+  }
+  .ah__meta {
+    justify-items: start;
+    text-align: left;
+    font-size: 7pt;
+  }
+  .ax__text .env--pull::before,
+  .ax__text .env--pull::after {
+    content: none;
+  }
+  .ax__text .env--pull {
+    padding: 4mm 5mm;
   }
   .ah__d {
     margin-bottom: 5mm;
@@ -1032,6 +1126,10 @@
     margin: 10mm 0 5mm;
     padding-top: 3mm;
     font-size: 21pt;
+  }
+  .ax__text > h2:not(#footnote-label)::before,
+  .ax__text > h2:not(#footnote-label)::after {
+    content: none;
   }
   .ax__text > h2,
   .ax__text > h3,

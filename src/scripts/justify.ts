@@ -4,7 +4,9 @@
  * minimising uneven spacing, instead of line by line as browsers do.
  *
  * Applied to the post's own paragraphs only, and not to:
- * - the opening paragraph, whose floated drop cap the algorithm cannot see;
+ * - the opening paragraph, whose floated initial the algorithm cannot see, and the
+ *   first paragraph of each part: their first lines are in small capitals, which it
+ *   cannot measure either;
  * - paragraphs holding maths, images or code, which are not runs of text.
  * Re-run when the column's width changes (the result is fixed line breaks);
  * undone for printing, where the page width is different. Without JS, the
@@ -18,8 +20,24 @@ const hyphenate = createHyphenator(enUs)
 const setup = (text: HTMLElement) => {
   let timer = 0
   const paras = [...text.querySelectorAll<HTMLElement>(':scope > p')].filter(
-    (p, i) => i > 0 && !p.querySelector('math, img, code, svg'),
+    (p, i) =>
+      i > 0 && !p.previousElementSibling?.matches('h2') && !p.querySelector('math, img, code, svg'),
   )
+  // the algorithm gives every line the full width, so an indented paragraph's indent
+  // goes in as a box of its own: an inline-block it measures like a word
+  const indent = (p: HTMLElement) => {
+    const w = parseFloat(getComputedStyle(p).textIndent)
+    if (!w) return
+    const s = document.createElement('span')
+    s.className = 'kp-indent'
+    s.style.cssText = `display:inline-block;width:${w}px`
+    p.prepend(s)
+    p.style.textIndent = '0'
+  }
+  const unindent = (p: HTMLElement) => {
+    p.querySelector(':scope > .kp-indent')?.remove()
+    p.style.removeProperty('text-indent')
+  }
   if (!paras.length) return () => {}
 
   let width = 0
@@ -29,7 +47,11 @@ const setup = (text: HTMLElement) => {
   const run = () => {
     paused = false
     width = text.clientWidth
-    paras.forEach((p) => unjustifyContent(p))
+    paras.forEach((p) => {
+      unjustifyContent(p)
+      unindent(p)
+      indent(p)
+    })
     justifyContent(paras, hyphenate)
     paras.forEach((p) => p.classList.add('is-tex'))
   }
@@ -38,6 +60,7 @@ const setup = (text: HTMLElement) => {
     clearTimeout(timer)
     paras.forEach((p) => {
       unjustifyContent(p)
+      unindent(p)
       p.classList.remove('is-tex')
       p.style.removeProperty('white-space') // the library leaves its nowrap behind
     })
