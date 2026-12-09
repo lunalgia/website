@@ -56,6 +56,13 @@ function setup(article: HTMLElement) {
     article.classList.toggle('has-sidenotes', wide)
     if (!wide) return notes.forEach(({ aside }) => aside.remove())
     const top0 = rail.getBoundingClientRect().top
+    // box and code heads stand in the same margin (blocks.css): notes step past them
+    const textLeft = article.querySelector('.ax__text')?.getBoundingClientRect().left ?? Infinity
+    const heads = [...article.querySelectorAll<HTMLElement>('.env__h, .expressive-code .frame .header')]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.height > 0 && r.right <= textLeft)
+      .map((r) => [r.top - top0, r.bottom - top0] as const)
+      .sort((a, b) => a[0] - b[0])
     let floor = -Infinity
     for (const note of notes) {
       const { ref, aside } = note
@@ -76,7 +83,18 @@ function setup(article: HTMLElement) {
         }
       }
       const anchor = ref.getBoundingClientRect().top - top0 - 3
-      const top = Math.max(anchor, floor + GAP)
+      let top = Math.max(anchor, floor + GAP)
+      const h = aside.offsetHeight
+      const hits = (t: number, [a, b]: readonly [number, number]) => t < b + GAP && t + h > a - GAP
+      const first = heads.find((head) => hits(top, head))
+      if (first) {
+        // below every head in the way, or above the first one, whichever is nearer the reference
+        let down = top
+        for (const head of heads) if (hits(down, head)) down = head[1] + GAP
+        const up = first[0] - GAP - h
+        const upFree = up >= floor + GAP && !heads.some((head) => hits(up, head))
+        top = upFree && anchor - up < down - anchor ? up : down
+      }
       aside.style.top = `${top}px`
       floor = top + aside.offsetHeight
     }
