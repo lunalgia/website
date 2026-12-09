@@ -32,7 +32,7 @@ const previewSrc = preview && (await getImage({ src: preview, width: 480, format
 ---
 
 <!doctype html>
-<html lang="en" id="top">
+<html lang="en" id="top" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -61,7 +61,7 @@ const previewSrc = preview && (await getImage({ src: preview, width: 480, format
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
     <slot name="head" />
   </head>
   <body>
@@ -71,8 +71,15 @@ const previewSrc = preview && (await getImage({ src: preview, width: 480, format
     </main>
     {footer && <Footer here={here} />}
     <Rail />
+    <div class="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="curtain__card">
+        <p class="curtain__kicker"></p>
+        <p class="curtain__word"></p>
+      </div>
+    </div>
     <script>
       import '@/scripts/smooth'
+      import '@/scripts/transitions'
       import '@/scripts/previews'
       import '@/scripts/annotate'
     </script>

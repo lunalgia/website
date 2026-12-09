@@ -19,10 +19,9 @@ interface Props {
   top?: string
   topHref?: string
   bottom?: string
-  transitionName?: string
 }
 
-const { title, subtitle, image, imageAlt = '', caption, invert = false, top, topHref, bottom, transitionName } = Astro.props
+const { title, subtitle, image, imageAlt = '', caption, invert = false, top, topHref, bottom } = Astro.props
 const subs = Array.isArray(subtitle) ? subtitle : subtitle ? [subtitle] : []
 ---
 
@@ -39,7 +38,7 @@ const subs = Array.isArray(subtitle) ? subtitle : subtitle ? [subtitle] : []
         </figure>
       )
     }
-    <h1 class="intro__title display" set:html={emphasize(title)} transition:name={transitionName} />
+    <h1 class="intro__title display" set:html={emphasize(title)} />
     {
       subs.length > 0 && (
         <div class:list={['intro__subtitle', { 'intro__subtitle--one': subs.length === 1 }]}>

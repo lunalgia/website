@@ -155,8 +155,6 @@
     }
   }
   body {
-    background-image: url('../assets/grain.png');
-    background-size: 256px 256px;
     font-family: var(--font-body);
     font-size: 1.1875rem;
     line-height: 1.5;
@@ -432,7 +430,6 @@
     inset: calc(48.1 * var(--u)) 0 auto 0;
     height: calc(983.8 * var(--u));
     background: rgb(49 55 126 / 0.63);
-    border-block: 1.89px solid var(--ultramarine);
   }
   .meta {
     font-family: var(--font-mori);
@@ -612,5 +609,56 @@
   .ann--highlight path {
     stroke: color-mix(in oklab, var(--mist) 70%, transparent);
     stroke-linecap: butt;
+  }
+}
+
+/* the page-transition curtain (src/scripts/transitions.ts) */
+@layer components {
+  .curtain {
+    position: fixed;
+    z-index: 250;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--ultramarine);
+    color: var(--mist);
+    transform: translate3d(0, 100%, 0);
+    visibility: hidden;
+    will-change: transform;
+  }
+  .curtain.is-on {
+    visibility: visible;
+  }
+  .curtain__card {
+    text-align: center;
+    will-change: transform;
+  }
+  .curtain__kicker {
+    font: 400 0.72rem/1.4 var(--font-din);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--lavender);
+  }
+  .curtain__kicker::before,
+  .curtain__kicker::after {
+    content: '—';
+    margin-inline: 0.7em;
+    opacity: 0.6;
+  }
+  .curtain__word {
+    margin-top: 0.15em;
+    font-family: var(--font-louise);
+    font-size: clamp(4rem, 15vw, 13rem);
+    line-height: 1.1;
+    padding-inline: 0.2em;
+  }
+}
+
+
+@media print {
+  body::after,
+  .curtain {
+    display: none;
   }
 }

@@ -18,7 +18,7 @@ const section = '/' + (Astro.url.pathname.split('/').filter(Boolean)[0] ?? '')
 {
   !home && (
     <nav class="chrome" aria-label="site">
-      <a class="chrome__home" href="/" transition:name="home-mark">
+      <a class="chrome__home" href="/">
         <svg viewBox="0 0 22 14" width="18" height="11" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
           <path d="M21 7H1M7 1 1 7l6 6" />
         </svg>
