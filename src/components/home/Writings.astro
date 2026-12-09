@@ -1,16 +1,16 @@
 ---
-import Flip from '@/components/Flip.astro'
 /**
  * Home section 2: Writings. The three kinds of writing with a short description
  * each; hovering a kind shows its latest pieces. Positions are in board units
  * (1920 wide).
  */
-import { Image } from 'astro:assets'
+import { Image, getImage } from 'astro:assets'
 import { WRITING_KINDS } from '@/content.config'
 import { emphasize, getPosts } from '@/lib/utils'
 import lily from '@/assets/home/lily.png'
 import lilyPale from '@/assets/home/lily-pale.png'
 
+const dither = await getImage({ src: lilyPale, width: 300, format: 'webp', quality: 80 })
 const posts = await getPosts()
 const kinds = (Object.keys(WRITING_KINDS) as (keyof typeof WRITING_KINDS)[]).map((k, i) => ({
   key: k,
@@ -36,17 +36,26 @@ const letters = [
 
 <section class="writings board" aria-labelledby="writings-title">
   <div class="panel writings__panel">
-    <i class="writings__rule" aria-hidden="true"></i>
-    <i class="writings__rule writings__rule--end" aria-hidden="true"></i>
     <div class="writings__clip">
       <div class="writings__lily" aria-hidden="true">
-        <div class="writings__wm">
+        <div class="writings__wm" data-dither-src={dither.src}>
           <Image src={lilyPale} alt="" width={1334} class="writings__wm-img" />
           <canvas></canvas>
         </div>
         <Image src={lily} alt="" width={1334} class="writings__ink" />
       </div>
+      <div class="writings__lens" aria-hidden="true"></div>
       <div class="writings__ring" aria-hidden="true"></div>
+      <img
+        src={dither.src}
+        alt=""
+        width="300"
+        height="239"
+        class="writings__dither"
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+      />
     </div>
   </div>
 
@@ -93,15 +102,11 @@ const letters = [
       }
     </ul>
   </div>
-
-  <a class="writings__all" href="/writing"><Flip word="every piece, by date" to="every piece, by date" /><span aria-hidden="true"></span></a>
-  <p class="meta writings__count">{kinds.length} kinds · {posts.length} {posts.length === 1 ? 'piece' : 'pieces'} so far</p>
 </section>
 
 <script>
   import { gsap } from 'gsap'
   import { ScrollTrigger } from 'gsap/ScrollTrigger'
-  import { afterIntro, whenIdle } from '@/scripts/after-intro'
   gsap.registerPlugin(ScrollTrigger)
 
   /**
@@ -142,28 +147,21 @@ const letters = [
   type Plan = { draw: (t: number) => void; dispose: () => void } | null
 
   const prepare = async (box: HTMLElement): Promise<Plan> => {
-    const img = box.querySelector<HTMLImageElement>('img')!
     const canvas = box.querySelector<HTMLCanvasElement>('canvas')!
-    // wait for the hero to finish drawing
-    await afterIntro()
-    if (!img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }))
-    const h = Math.round((img.naturalHeight / img.naturalWidth) * W)
-    // decode and resize off the main thread: createImageBitmap on the file's bytes (already in the
-    // HTTP cache) runs on a worker thread, whereas uploading the <img> converts it right here
-    const bitmap = await fetch(img.currentSrc || img.src)
-      .then((r) => r.blob())
-      .then((blob) =>
-        createImageBitmap(blob, { resizeWidth: W, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none' }),
-      )
-      .catch(() => null)
-    if (!bitmap) return null
-    // wait for an idle moment rather than interrupting a scroll
-    await new Promise<void>((r) => whenIdle(r, 3000))
-    canvas.width = W
-    canvas.height = h
+    const src = box.dataset.ditherSrc
+    if (!src) return null
+    // a separate, pre-scaled copy of the lily: decoding the display image and resizing it with
+    // createImageBitmap stalls Gecko for ~40ms right as the section scrolls in. This copy is
+    // small enough to decode quickly and upload in a few milliseconds.
+    const preload = box.closest('.writings')?.querySelector<HTMLImageElement>('.writings__dither')
+    const dither = preload ?? new Image()
+    if (!dither.src) dither.src = src
+    const ready = dither.decode().catch(() => {})
+    // Build the program now, during the intro's opening delay. Creating the WebGL context costs
+    // Chromium ~30ms; doing it here keeps that frame out of the first scroll.
     // premultiplied all the way through: the default, and the one every browser composites the same
     const gl = canvas.getContext('webgl', { antialias: false, depth: false })
-    if (!gl) return bitmap.close(), null
+    if (!gl) return null
     const shader = (type: number, src: string) => {
       const sh = gl.createShader(type)!
       gl.shaderSource(sh, src)
@@ -174,7 +172,7 @@ const letters = [
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT))
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG))
     gl.linkProgram(prog)
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return bitmap.close(), null
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
     gl.useProgram(prog)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
@@ -186,34 +184,39 @@ const letters = [
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap)
-    bitmap.close()
-    gl.uniform2f(gl.getUniformLocation(prog, 'size'), W, h)
     const t = gl.getUniformLocation(prog, 't')
+    const size = gl.getUniformLocation(prog, 'size')
+    // size the canvas from the display image's known aspect, then force the GPU pipeline
+    // (shader compile and first draw) now instead of at the reveal
+    const view = box.querySelector<HTMLImageElement>('img')!
+    const vw = Number(view.getAttribute('width')) || 1334
+    const vh = Number(view.getAttribute('height')) || 1063
+    let h = Math.round((vh / vw) * W)
+    canvas.width = W
+    canvas.height = h
     gl.viewport(0, 0, W, h)
+    gl.uniform2f(size, W, h)
     gl.clearColor(0, 0, 0, 0)
     const draw = (v: number) => {
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform1f(t, v)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     }
+    draw(-1)
     const dispose = () => {
       gl.getExtension('WEBGL_lose_context')?.loseContext()
       canvas.width = canvas.height = 0
     }
-    // the check in an idle moment of its own, apart from the upload
-    await new Promise<void>((r) => whenIdle(r, 3000))
+    await ready
+    if (!dither.naturalWidth) return null
+    h = Math.round((dither.naturalHeight / dither.naturalWidth) * W)
+    if (canvas.height !== h) {
+      canvas.height = h
+      gl.viewport(0, 0, W, h)
+    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dither)
+    gl.uniform2f(size, W, h)
     if (gl.isContextLost()) return null
-    // check the result before trusting it: fully revealed, the image's transparent corner must
-    // stay transparent and its middle must not; anything else means a fade instead
-    // (one read of the whole frame: each read waits for the GPU)
-    draw(2)
-    const px = new Uint8Array(W * h * 4)
-    gl.readPixels(0, 0, W, h, gl.RGBA, gl.UNSIGNED_BYTE, px)
-    const alpha = (x: number, y: number) => px[(Math.round((h - 1) * y) * W + Math.round((W - 1) * x)) * 4 + 3]
-    const corner = alpha(0, 1)
-    const ink = Math.max(...[[0.5, 0.5], [0.4, 0.45], [0.6, 0.55], [0.5, 0.35]].map(([x, y]) => alpha(x, y)))
-    if (corner !== 0 || ink === 0) return dispose(), null
     draw(-1)
     return { draw, dispose }
   }
@@ -248,8 +251,15 @@ const letters = [
   const lens = (root: HTMLElement) => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const clip = root.querySelector<HTMLElement>('.writings__clip')!
-    const ink = root.querySelector<HTMLElement>('.writings__ink')!
+    const ink = root.querySelector<HTMLImageElement>('.writings__ink')!
+    const lensEl = root.querySelector<HTMLElement>('.writings__lens')!
     const ring = root.querySelector<HTMLElement>('.writings__ring')!
+    const paintInk = () => {
+      const src = ink.currentSrc || ink.src
+      if (src) lensEl.style.backgroundImage = `url("${src}")`
+    }
+    paintInk()
+    ink.addEventListener('load', paintInk, { once: true })
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     const state = { x: 0, y: 0, r: 0 }
     let pointer: { x: number; y: number } | null = null
@@ -259,9 +269,18 @@ const letters = [
     const paint = () => {
       const ib = ink.getBoundingClientRect()
       const cb = clip.getBoundingClientRect()
-      ink.style.clipPath = `circle(${state.r}px at ${state.x - ib.left}px ${state.y - ib.top}px)`
-      ring.style.transform = `translate(${state.x - cb.left}px, ${state.y - cb.top}px)`
-      ring.style.width = ring.style.height = `${state.r * 2}px`
+      const size = state.r * 2
+      const cx = state.x - cb.left
+      const cy = state.y - cb.top
+      // a small circular window, moved with transforms: the browser only repaints
+      // this element, never the large lily underneath
+      lensEl.style.transform = `translate(${cx - state.r}px, ${cy - state.r}px)`
+      lensEl.style.width = lensEl.style.height = `${size}px`
+      lensEl.style.backgroundSize = `${ib.width}px ${ib.height}px`
+      lensEl.style.backgroundPosition = `${state.r - (state.x - ib.left)}px ${state.r - (state.y - ib.top)}px`
+      lensEl.style.opacity = state.r > 1 ? '1' : '0'
+      ring.style.transform = `translate(${cx}px, ${cy}px)`
+      ring.style.width = ring.style.height = `${size}px`
       ring.style.opacity = state.r > 1 ? '1' : '0'
     }
     const setOpen = (over: boolean) => {
@@ -352,12 +371,10 @@ const letters = [
     const title = root.querySelectorAll('.writings__title text')
     const lily = root.querySelector<HTMLElement>('.writings__lily')!
     const wm = root.querySelector<HTMLElement>('.writings__wm')!
-    const rules = root.querySelectorAll('.writings__rule')
-    gsap.set(rules, { scaleX: 0 })
     gsap.set(title, { opacity: 0, y: 40 })
     gsap.set(wm.querySelector('img'), { opacity: 0 })
     const plan = prepare(wm)
-    gsap.set('.garden__row, .writings__all, .writings__count', { opacity: 0, y: 18 })
+    gsap.set('.garden__row', { opacity: 0, y: 18 })
 
     ScrollTrigger.create({
       trigger: root,
@@ -365,11 +382,10 @@ const letters = [
       once: true,
       onEnter: () => {
         const tl = gsap.timeline()
-        tl.to(rules, { scaleX: 1, duration: 1.4, ease: 'power3.inOut' }, 0)
         tl.to(title, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.05 }, 0.25)
         tl.call(() => develop(wm, plan), [], 0.5)
         tl.to(
-          '.garden__row, .writings__all, .writings__count',
+          '.garden__row',
           { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 },
           0.6,
         )
@@ -391,25 +407,6 @@ const letters = [
   .writings {
     z-index: 1;
     color: var(--mist);
-  }
-
-  /* the panel's top and bottom rules draw across from the left (a transform,
-     so the browser only recomposites them instead of restyling the panel) */
-  .writings__panel {
-    border-block-color: transparent;
-  }
-  .writings__rule {
-    position: absolute;
-    top: -1.89px;
-    left: 0;
-    width: 100%;
-    height: 1.89px;
-    background: var(--ultramarine);
-    transform-origin: 0 50%;
-  }
-  .writings__rule--end {
-    top: auto;
-    bottom: -1.89px;
   }
 
   .writings__title {
@@ -461,7 +458,20 @@ const letters = [
   .writings__lily :global(.writings__ink) {
     position: absolute;
     inset: 0;
-    clip-path: circle(0 at 50% 50%);
+    opacity: 0;
+  }
+  .writings__lens {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
   }
   .writings__ring {
     position: absolute;
@@ -472,6 +482,13 @@ const letters = [
     translate: -50% -50%;
     border: 1px solid rgb(210 211 221 / 0.7);
     border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .writings__dither {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     opacity: 0;
     pointer-events: none;
   }
@@ -573,27 +590,6 @@ const letters = [
     color: rgb(210 211 221 / 0.35);
   }
 
-  .writings__all {
-    font: 400 0.72rem/1.4 var(--font-din); letter-spacing: 0.16em; text-transform: uppercase; font-style: normal;
-    color: var(--lavender);
-    text-decoration: none;
-  }
-  .writings__all span {
-    display: inline-block;
-    width: 2.3rem;
-    height: 1px;
-    margin-left: 0.6rem;
-    vertical-align: middle;
-    background: currentColor;
-    transition: width 0.5s var(--ease-out);
-  }
-  .writings__all:hover span {
-    width: 3.6rem;
-  }
-  .writings__count {
-    color: var(--lavender);
-  }
-
   /* ---------- phones: a plain column inside the panel ---------- */
   @media (max-aspect-ratio: 4/3) {
     .writings {
@@ -609,13 +605,6 @@ const letters = [
     .writings__title {
       width: 72%;
       margin: 0.5rem 0 1.5rem;
-    }
-    .writings__all {
-      display: inline-block;
-      margin-top: 2rem;
-    }
-    .writings__count {
-      margin-top: 0.75rem;
     }
     .garden__drawer {
       grid-template-rows: 1fr;
@@ -675,23 +664,6 @@ const letters = [
     }
     .garden__date {
       font-size: calc(16 * var(--u));
-    }
-    .writings__all {
-      left: calc(112 * var(--u));
-      top: calc(918 * var(--u));
-      font-size: calc(30 * var(--u));
-    }
-    .writings__all span {
-      width: calc(46 * var(--u));
-      margin-left: calc(12 * var(--u));
-    }
-    .writings__all:hover span {
-      width: calc(80 * var(--u));
-    }
-    .writings__count {
-      right: calc(76 * var(--u));
-      top: calc(930 * var(--u));
-      font-size: calc(15 * var(--u));
     }
   }
 </style>

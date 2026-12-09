@@ -2,16 +2,16 @@
 /**
  * Home section 1: the four nav paths ("roads") and the name.
  *
- * All coordinates come from design/website/board1.svg (1920×1080). On tall
- * screens (phones) only the frame, tag and name are shown; the four links move
- * into a menu opened from the button on the frame.
+ * All coordinates come from design/website/board1.svg (1920×1080). Tall
+ * screens (phones) get a different hero altogether, not that board shrunk: a
+ * book spine. The name runs up the left edge, blown up and cropped by the
+ * spine's edges, and the four sections are listed on the page beside it
+ * (Writings is left out: its own section is right below).
  *
  * Intro animation: the four roads draw in from the page edges, then each letter
  * of the name has its outline traced left to right while its fill fades in,
  * then the labels fade in.
  */
-import { NAV } from '@/consts'
-import Flip from '@/components/Flip.astro'
 import name from './lunalgia.json' // glyph outlines, positioned as in board1
 
 type Road = {
@@ -85,13 +85,6 @@ const roads: Road[] = [
 const mapPath = (d: string, [tx, ty]: [number, number]) =>
   d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, a, b) => `${(+a + tx).toFixed(2)},${(+b + ty).toFixed(2)}`)
 
-// ---------- the tall (phone) drawing ----------
-// Phones get the frame, the tag and the name only (bigger, centred); the roads
-// become a menu behind the button on the frame (see .hmenu below).
-const TALL = { w: 760, h: 1600 }
-const NAME = { cx: 967, cy: 543, w: 478 } // the name's box in board1
-const TALL_NAME_SCALE = (TALL.w * 0.8) / NAME.w
-
 /** the same cubic path run backwards, so a label can read the other way along it */
 const reversePath = (d: string) => {
   const pts = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => `${m[1]},${m[2]}`).reverse()
@@ -102,8 +95,18 @@ const reversePath = (d: string) => {
 
 const wideRoads = roads.map((r) => {
   const path = mapPath(r.d, r.t)
-  return { ...r, path, text: r.rev ? reversePath(path) : path }
+  return { href: r.href, label: r.label, edge: r.edge, path, text: r.rev ? reversePath(path) : path, offset: String(r.at) }
 })
+
+// the phone hero's list (see the doc comment)
+const shelf = [
+  { href: '/work', word: 'work', sub: 'things i have made' },
+  { href: '/academics', word: 'academics', sub: 'lectures and notes' },
+  { href: '/media', word: 'media', sub: 'films, books, records' },
+  { href: '/bookmarks', word: 'bookmarks', sub: 'the web, kept' },
+]
+// the name's ink box in its own coordinates (measured), so the spine can crop it predictably
+const NAME_BOX = '721 457 491 172'
 
 const drawings = [
   {
@@ -111,17 +114,8 @@ const drawings = [
     // cut just under the frame, so the next board starts as far below it as the frame is from the top
     viewBox: '0 0 1920 1040',
     roads: wideRoads,
-    nameAt: '',
     frame: { x: 44.546, y: 51.983, w: 1830.143, h: 983.8 },
     tag: { x: 960, y: 51.983 + 7.8, pw: 158.8 },
-  },
-  {
-    id: 'tall',
-    viewBox: `0 0 ${TALL.w} ${TALL.h}`,
-    roads: [] as typeof wideRoads,
-    nameAt: `translate(${TALL.w / 2} ${TALL.h / 2}) scale(${TALL_NAME_SCALE}) translate(${-NAME.cx} ${-NAME.cy})`,
-    frame: { x: 24, y: 44, w: TALL.w - 48, h: TALL.h - 88 },
-    tag: { x: TALL.w / 2, y: 44 + 7.8, pw: 158.8 },
   },
 ]
 ---
@@ -133,7 +127,7 @@ const drawings = [
       <svg
         class={`hero__art hero__art--${g.id}`}
         viewBox={g.viewBox}
-        preserveAspectRatio={g.id === 'wide' ? 'xMidYMin meet' : 'xMidYMid meet'}
+        preserveAspectRatio="xMidYMin meet"
         role="navigation"
         aria-label="sections"
       >
@@ -159,50 +153,52 @@ const drawings = [
             <path class="road__hit" d={r.path} />
             <path class="road__line" d={r.path} />
             {/* label follows its road, slightly above it */}
-            <path id={`road-${r.label}`} class="road__guide" d={r.text} />
+            <path id={`road-${g.id}-${r.label}`} class="road__guide" d={r.text} />
             <text class="road__label" dy="-13">
-              <textPath href={`#road-${r.label}`} startOffset={r.at}>{r.label}</textPath>
+              <textPath href={`#road-${g.id}-${r.label}`} startOffset={r.offset}>{r.label}</textPath>
             </text>
           </a>
         ))}
 
         <a class="hero__name" href="#hello" aria-label="Lunalgia: about me">
-          <g transform={g.nameAt || undefined} data-tall-name={g.id === 'tall' ? `${TALL_NAME_SCALE} ${NAME.cx} ${NAME.cy}` : undefined}>
-            <g class="hero__ink">
-              {name.letters.map((l) => (
-                <path class="hero__letter" d={l.d} />
-              ))}
-            </g>
+          <g class="hero__ink">
+            {name.letters.map((l) => (
+              <path class="hero__letter" d={l.d} />
+            ))}
           </g>
         </a>
       </svg>
     ))
   }
-  <button class="hmenu__btn" type="button" aria-expanded="false" aria-controls="hmenu">
-    <span class="hmenu__bars" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="visually-hidden">menu</span>
-  </button>
-</section>
 
-<nav id="hmenu" class="hmenu" aria-label="sections" hidden>
-  <div class="hmenu__frame" aria-hidden="true"></div>
-  <p class="hmenu__tag">lit. moon pain</p>
-  <button class="hmenu__close" type="button" aria-label="close the menu">
-    <span aria-hidden="true"><i></i><i></i></span>
-  </button>
-  <ol class="hmenu__list" role="list">
-    {
-      NAV.map((l, i) => (
-        <li style={`--i:${i}`}>
-          <a href={l.href}>
-            <span class="hmenu__n">{String(i + 1).padStart(2, '0')}</span>
-            <em><Flip word={l.label} to={l.label} /></em>
-          </a>
-        </li>
-      ))
-    }
-  </ol>
-</nav>
+  {/* phones: the spine */}
+  <div class="spine">
+    <a class="spine__back" href="#hello" aria-label="Lunalgia: about me">
+      <svg class="spine__name" viewBox={NAME_BOX} aria-hidden="true">
+        <g class="hero__ink">
+          {name.letters.map((l) => (
+            <path class="hero__letter" d={l.d} />
+          ))}
+        </g>
+      </svg>
+    </a>
+    <nav class="spine__page" aria-label="sections">
+      <i class="spine__rule" aria-hidden="true"></i>
+      <p class="spine__lit">lit. moon pain</p>
+      <ol class="spine__list" role="list">
+        {shelf.map((s) => (
+          <li class="spine__item">
+            <a href={s.href}>
+              <em><span>{s.word}</span></em>
+              <small>{s.sub}</small>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a class="spine__about" href="/about">about me <span aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+</section>
 
 <script>
   import { gsap } from 'gsap'
@@ -231,92 +227,57 @@ const drawings = [
     )
 
   /**
-   * Tall screens: instead of cropping a fixed board, the board is 760 wide and as
-   * tall as the viewport, with the frame redrawn to fit.
+   * The phone hero's intro, like a book being shelved: the spine's edge draws
+   * down, the name is revealed up the spine in its reading direction while it
+   * settles from slightly larger, then each section rises out of a mask. Only
+   * transform, opacity and clip-path move, so it stays smooth while the rest
+   * of the page sets itself up.
    */
-  const fitTall = (hero: HTMLElement) => {
-    const svg = hero.querySelector<SVGSVGElement>('.hero__art--tall')
-    if (!svg || getComputedStyle(svg).display === 'none') return
-    const { width, height } = svg.getBoundingClientRect()
-    if (!width || !height) return
-    const W = 760
-    const H = Math.round((W * height) / width)
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
-    const m = 24
-    const top = 44
-    svg.querySelector('.hero__frame')?.setAttribute('d', `M${W / 2} ${top}H${W - m}V${H - top}H${m}V${top}Z`)
-    svg.querySelector('rect[data-bottom]')?.setAttribute('y', String(H - top - 20))
-    svg.querySelector('text[data-bottom]')?.setAttribute('y', String(H - top + 7.8))
-    const name = svg.querySelector<SVGGElement>('[data-tall-name]')
-    if (name) {
-      const [scale, cx, cy] = name.dataset.tallName!.split(' ')
-      name.setAttribute('transform', `translate(${W / 2} ${H / 2}) scale(${scale}) translate(${-cx} ${-cy})`)
+  const playSpine = (hero: HTMLElement, instant: boolean) => {
+    const spine = hero.querySelector<HTMLElement>('.spine')!
+    if (instant) {
+      spine.classList.add('is-ready')
+      return markIntroDone()
     }
-  }
+    markIntroRunning()
+    const rule = spine.querySelector('.spine__rule')
+    const name = spine.querySelector('.spine__name')
+    const words = spine.querySelectorAll('.spine__item em span')
+    const subs = spine.querySelectorAll('.spine__item small')
+    const lines = spine.querySelectorAll('.spine__item, .spine__about')
+    const quiet = spine.querySelectorAll('.spine__lit, .spine__about')
 
-  /**
-   * Place the menu button at the right end of the frame's top line; the open
-   * menu draws its own frame in the same place.
-   */
-  const placeMenuButton = (hero: HTMLElement) => {
-    const svg = [...hero.querySelectorAll<SVGSVGElement>('.hero__art')].find((el) => getComputedStyle(el).display !== 'none')
-    const frame = svg?.querySelector('.hero__frame')
-    if (!frame) return
-    const f = frame.getBoundingClientRect()
-    const h = hero.getBoundingClientRect()
-    const root = document.documentElement.style
-    root.setProperty('--hf-top', `${f.top - h.top}px`)
-    root.setProperty('--hf-side', `${h.right - f.right}px`)
-  }
+    // the name is turned -90°, so its own left edge is the bottom of the screen:
+    // revealing from the left is revealing upwards, in the order it is read
+    gsap.set(name, { clipPath: 'inset(0% 100% 0% 0%)', scale: 1.06 })
+    gsap.set(rule, { scaleY: 0 })
+    gsap.set(words, { yPercent: 105 })
+    gsap.set(subs, { opacity: 0 })
+    gsap.set(lines, { '--line': 0 })
+    gsap.set(quiet, { opacity: 0 })
+    spine.classList.add('is-ready')
 
-  /** the phone menu: the roads, as a list, behind the button on the frame */
-  const menu = (hero: HTMLElement) => {
-    const btn = hero.querySelector<HTMLButtonElement>('.hmenu__btn')
-    const nav = document.getElementById('hmenu')
-    if (!btn || !nav) return
-    const closeBtn = nav.querySelector<HTMLButtonElement>('.hmenu__close')!
-    let hideTimer = 0
-    const lenis = () => (window as any).__lenis as { stop(): void; start(): void } | undefined
-    const set = (open: boolean) => {
-      clearTimeout(hideTimer)
-      btn.setAttribute('aria-expanded', String(open))
-      document.documentElement.classList.toggle('hmenu-open', open)
-      if (open) {
-        nav.hidden = false
-        void nav.offsetWidth
-        nav.classList.add('is-open')
-        lenis()?.stop()
-        closeBtn.focus({ preventScroll: true })
-      } else {
-        nav.classList.remove('is-open')
-        lenis()?.start()
-        hideTimer = window.setTimeout(() => (nav.hidden = true), 450)
-      }
+    const tl = gsap.timeline({ delay: 0.15, defaults: { ease: 'expo.out' } })
+    tl.to(rule, { scaleY: 1, duration: 1.1, ease: 'power3.inOut' }, 0)
+      .to(name, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power3.inOut' }, 0.1)
+      .to(name, { scale: 1, duration: 2.2 }, 0.1)
+      .to(lines, { '--line': 1, duration: 0.9, ease: 'power3.inOut', stagger: 0.09 }, 0.75)
+      .to(words, { yPercent: 0, duration: 1.1, stagger: 0.09 }, 0.9)
+      .to(subs, { opacity: 1, duration: 0.8, ease: 'power2.out', stagger: 0.09 }, 1.25)
+      .to(quiet, { opacity: 1, duration: 0.8, ease: 'power2.out' }, 1.3)
+
+    const finish = () => {
+      off()
+      gsap.to(tl, { timeScale: 6, duration: 0.3, ease: 'power1.in' })
     }
-    btn.addEventListener('click', () => set(true))
-    closeBtn.addEventListener('click', () => {
-      set(false)
-      btn.focus({ preventScroll: true })
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+    const off = () => events.forEach((e) => removeEventListener(e, finish))
+    events.forEach((e) => addEventListener(e, finish, { passive: true, once: true }))
+    tl.eventCallback('onComplete', () => {
+      off()
+      gsap.set([rule, name, words, subs, lines, quiet], { clearProps: 'all' })
+      markIntroDone()
     })
-    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)))
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !nav.hidden && set(false)
-    document.addEventListener('keydown', onKey)
-    document.addEventListener(
-      'astro:before-swap',
-      () => {
-        document.removeEventListener('keydown', onKey)
-        document.documentElement.classList.remove('hmenu-open')
-        lenis()?.start()
-      },
-      { once: true },
-    )
-    placeMenuButton(hero)
-    const ro = new ResizeObserver(() => {
-      fitTall(hero)
-      placeMenuButton(hero)
-    })
-    ro.observe(hero)
-    document.addEventListener('astro:before-swap', () => ro.disconnect(), { once: true })
   }
 
   const play = () => {
@@ -324,8 +285,6 @@ const drawings = [
     const hero = document.querySelector<HTMLElement>('.hero')
     if (!hero || hero.dataset.ready) return
     hero.dataset.ready = '1'
-    fitTall(hero)
-    menu(hero)
 
     let seen = false
     try {
@@ -337,7 +296,10 @@ const drawings = [
     const svg = [...hero.querySelectorAll<SVGSVGElement>('.hero__art')].find(
       (el) => getComputedStyle(el).display !== 'none',
     )
-    if (!svg) return markIntroDone()
+    // the hero that is not showing is shown as finished, should the screen turn
+    if (svg) hero.querySelector('.spine')?.classList.add('is-ready')
+    else hero.querySelectorAll('.hero__art').forEach((el) => el.classList.add('is-ready'))
+    if (!svg) return playSpine(hero, instant)
     if (instant) {
       svg.classList.add('is-ready')
       return markIntroDone()
@@ -348,7 +310,7 @@ const drawings = [
     const labels = svg.querySelectorAll('.road__label')
     const frame = svg.querySelector<SVGPathElement>('.hero__frame')!
     const frameLen = frame.getTotalLength()
-    const tag = [...svg.querySelectorAll('.hero__tag, .hero__tagpatch'), hero.querySelector('.hmenu__btn')]
+    const tag = svg.querySelectorAll('.hero__tag, .hero__tagpatch')
 
     // where the bottom of the screen is, in board units
     const pt = new DOMPoint(0, innerHeight).matrixTransform(svg.getScreenCTM()!.inverse())
@@ -431,8 +393,8 @@ const drawings = [
     )
 
     // 3. the name: each letter's outline is traced and its fill fades in behind
-    // it, letters staggered left to right (starts sooner on phones, with no roads)
-    const START = roads.length ? 1.75 : 0.7
+    // it, letters staggered left to right
+    const START = 1.75
     const STAGGER = 0.16
     letters.forEach((l, i) => {
       const at = START + i * STAGGER
@@ -490,9 +452,6 @@ const drawings = [
     .hero__art--wide {
       display: block;
     }
-    .hero__art--tall {
-      display: none;
-    }
   }
   @media (max-aspect-ratio: 4/3) {
     .hero {
@@ -501,7 +460,8 @@ const drawings = [
   }
   /* nothing shows until the script has set the first frame */
   @media (prefers-reduced-motion: no-preference) {
-    :global(:root.js) .hero__art:not(.is-ready) {
+    :global(:root.js) .hero__art:not(.is-ready),
+    :global(:root.js) .spine:not(.is-ready) {
       visibility: hidden;
     }
   }
@@ -510,9 +470,6 @@ const drawings = [
     fill: none;
     stroke: var(--ultramarine);
     stroke-width: 1.93px;
-  }
-  .hero__art--tall .hero__frame {
-    stroke-width: 2.6px;
   }
   .hero__tagpatch {
     fill: var(--lavender);
@@ -547,9 +504,6 @@ const drawings = [
     stroke-width: 1.15px;
     stroke-linecap: round;
     transition: stroke-width 0.5s var(--ease-out);
-  }
-  .hero__art--tall .road__line {
-    stroke-width: 2.2px;
   }
   .road__guide {
     fill: none;
@@ -586,170 +540,119 @@ const drawings = [
   .road__line.is-drawing {
     stroke-linecap: butt;
   }
-  /* ---------- the phone menu ---------- */
-  .hmenu__btn {
-    display: none;
-  }
-  @media (max-aspect-ratio: 4/3) {
-    /* a label on the frame's top line, at its right end */
-    .hmenu__btn {
-      position: absolute;
-      z-index: 3;
-      top: var(--hf-top, 1.1rem);
-      right: calc(var(--hf-side, 0.75rem) + 1.1rem);
-      translate: 0 -50%;
-      display: inline-flex;
-      padding: 0.55rem 0.55rem;
-      border: 0;
-      background: var(--lavender);
-      color: var(--ultramarine);
-      cursor: pointer;
-    }
-  }
-  /* hidden, like the drawing, until the script has set the first frame */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(:root.js) .hero__art--tall:not(.is-ready) ~ .hmenu__btn {
-      visibility: hidden;
-    }
-  }
-  .hmenu__bars {
-    display: grid;
-    gap: 5px;
-    width: 24px;
-  }
-  .hmenu__bars i {
-    display: block;
-    height: 1.5px;
-    background: currentColor;
-    transition: width 0.35s var(--ease-out);
-  }
-  .hmenu__bars i:nth-child(2) {
-    width: 66%;
-    justify-self: end;
-  }
-  .hmenu__btn:hover .hmenu__bars i:nth-child(2) {
-    width: 100%;
-  }
-
-  :global(html.hmenu-open) {
-    overflow: hidden;
-  }
-  .hmenu {
-    position: fixed;
+  /* ---------- phones: the spine ---------- */
+  .spine {
+    position: absolute;
     inset: 0;
-    z-index: 90;
-    display: flex;
-    align-items: center;
-    background: var(--lavender);
-    color: var(--ultramarine);
-    opacity: 0;
-    transition: opacity 0.35s var(--ease-out);
-  }
-  .hmenu[hidden] {
     display: none;
+    grid-template-columns: 42vw 1fr;
+    color: var(--ultramarine);
   }
-  .hmenu.is-open {
-    opacity: 1;
+  /* exactly 4:3 counts as wide (both min- and max-aspect-ratio match it) */
+  @media not (min-aspect-ratio: 4/3) {
+    .spine {
+      display: grid;
+    }
   }
-  /* the same frame as the hero's, so opening the menu only swaps what is inside it */
-  .hmenu__frame {
-    position: absolute;
-    inset: var(--hf-top, 1.1rem) var(--hf-side, 0.75rem) var(--hf-side, 0.75rem);
-    border: 1.3px solid var(--ultramarine);
-    pointer-events: none;
-  }
-  .hmenu__tag {
-    position: absolute;
-    left: 50%;
-    top: var(--hf-top, 1.1rem);
-    translate: -50% -50%;
-    margin: 0;
-    padding: 0 0.6rem;
-    background: var(--lavender);
-    /* the same size as the tag on the tall board behind it: 26px in a 760×1600
-       drawing, scaled to fit the screen as the drawing is */
-    font: italic 0.85rem/1.2 var(--font-display);
-    font-size: min(calc(100vw * 26 / 760), calc(100dvh * 26 / 1600));
-  }
-  .hmenu__close {
-    position: absolute;
-    top: var(--hf-top, 1.1rem);
-    right: calc(var(--hf-side, 0.75rem) + 1.1rem);
-    translate: 0 -50%;
-    padding: 0.55rem;
-    border: 0;
-    background: var(--lavender);
-    color: inherit;
-    cursor: pointer;
-  }
-  .hmenu__close span {
+  .spine__back {
     position: relative;
-    display: block;
-    width: 20px;
-    height: 20px;
+    overflow: hidden;
+    outline: none;
   }
-  .hmenu__close i {
+  /* the name runs up the spine, larger than it: the spine's edges crop it */
+  .spine__name {
+    position: absolute;
+    left: 40%;
+    top: 50%;
+    width: 116svh;
+    max-width: none;
+    height: auto;
+    translate: -50% -50%;
+    rotate: -90deg;
+    overflow: visible;
+  }
+  .spine__page {
+    position: relative;
+    padding: 1.4rem 6vw;
+  }
+  /* the spine's edge: its own element, so it can draw down */
+  .spine__rule {
     position: absolute;
     left: 0;
-    top: 50%;
-    width: 100%;
-    height: 1.5px;
-    background: currentColor;
-    rotate: 45deg;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--ultramarine);
+    transform-origin: 50% 0;
   }
-  .hmenu__close i + i {
-    rotate: -45deg;
-  }
-  .hmenu__list {
-    width: 100%;
+  .spine__lit {
     margin: 0;
-    padding: 0 calc(var(--hf-side, 0.75rem) + 1.5rem);
+    font: italic 1.05rem var(--font-display);
+  }
+  .spine__list {
+    position: absolute;
+    left: 6vw;
+    right: 4vw;
+    bottom: 5.5rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
-  .hmenu__list li {
-    border-top: 1px solid var(--rule);
-    opacity: 0;
-    translate: 0 14px;
-    transition:
-      opacity 0.5s var(--ease-out),
-      translate 0.6s var(--ease-out);
-    transition-delay: calc(0.08s + var(--i) * 0.06s);
+  /* each row's rule draws across from the spine (--line, 0 to 1) */
+  .spine__item {
+    position: relative;
+    padding: 0.55rem 0 0.6rem;
   }
-  .hmenu__list li:last-child {
-    border-bottom: 1px solid var(--rule);
+  .spine__item::before,
+  .spine__about::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--rule);
+    transform: scaleX(var(--line, 1));
+    transform-origin: 0 50%;
   }
-  .hmenu.is-open .hmenu__list li {
-    opacity: 1;
-    translate: 0 0;
+  .spine__about::before {
+    background: var(--ultramarine);
   }
-  .hmenu__list a {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.85rem 0 0.95rem;
+  .spine__item a {
+    display: grid;
     color: inherit;
     text-decoration: none;
   }
-  .hmenu__n {
-    font: 0.68rem var(--font-din);
+  /* the word rises out of this mask during the intro */
+  .spine__item em {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    font: italic 2.1rem/1 var(--font-display);
+    transition: translate 0.3s var(--ease-out);
+  }
+  .spine__item em span {
+    display: inline-block;
+  }
+  .spine__item a:is(:hover, :focus-visible, :active) em {
+    translate: 0.35rem 0;
+  }
+  .spine__item small {
+    font: 400 0.6rem/1.4 var(--font-din);
     letter-spacing: 0.16em;
-    color: var(--muted);
+    text-transform: uppercase;
+    color: var(--lavender-deep);
   }
-  .hmenu__list em {
-    font-family: var(--font-display);
-    font-size: clamp(2.3rem, 11vw, 3.4rem);
-    line-height: 1;
-  }
-  .hmenu__list a:active em,
-  .hmenu__list a:hover em {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.12em;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hmenu,
-    .hmenu__list li {
-      transition: none;
-    }
+  .spine__about {
+    position: absolute;
+    left: 6vw;
+    right: 6vw;
+    bottom: 1.4rem;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.6rem;
+    font: italic 1.05rem var(--font-display);
+    color: inherit;
+    text-decoration: none;
   }
 </style>

@@ -4,7 +4,7 @@
  * copy of the text, clipped to the picture, is white, so the colour split is
  * exact at any size and during the animation.
  *
- * Animation: each letter fades in from a blur, staggered by 28 ms. Both copies
+ * Animation: each letter fades and rises in, staggered by 28 ms. Both copies
  * use the same delays so they stay in sync.
  */
 import { Image } from 'astro:assets'
@@ -118,23 +118,20 @@ const letters = [...line]
     color: var(--ultramarine);
   }
   /* the reveal: armed by JS only, so nothing is hidden without it. Letters are
-     inline blocks so they can blur and move; spaces keep their width. */
+     inline blocks so they can move; spaces keep their width. */
   .hello__line span {
     display: inline-block;
     white-space: pre;
   }
   .hello.is-armed .hello__line span {
     opacity: 0;
-    filter: blur(0.12em);
     transform: translateY(0.05em);
   }
   .hello.is-in .hello__line span {
     opacity: 1;
-    filter: none;
     transform: none;
     transition:
       opacity 0.9s var(--ease-out),
-      filter 0.9s var(--ease-out),
       transform 0.9s var(--ease-out);
     transition-delay: calc(0.3s + var(--i) * 28ms);
   }
