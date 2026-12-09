@@ -85,36 +85,57 @@
     text-align: right;
     text-transform: uppercase;
   }
-  /* the printed copies: two plates, centred under the opener */
+  /* the printed copies: two small sheets of paper, one white and one lavender, each
+     with its name, between hairlines centred under the opener */
   .ah > .ah__print {
     display: flex;
+    align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.8rem;
+    gap: clamp(1.4rem, 3vw, 2.6rem);
     margin: clamp(2.5rem, 6vh, 4rem) 0 0;
   }
+  .ah__print::before,
+  .ah__print::after {
+    content: '';
+    flex: 0 1 8rem;
+    border-top: 1px solid rgb(2 8 135 / 0.35);
+  }
   .ah__print a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.7rem 1.2rem 0.65rem;
-    border: 1px solid var(--ultramarine);
-    font: 0.66rem/1 var(--font-din);
+    gap: 0.85rem;
+    color: var(--ultramarine);
+    text-decoration: none;
+  }
+  /* the paper itself, as a printer's swatch: a plain chip in A4's proportions */
+  .ah__sheet {
+    flex: none;
+    width: 1.1rem;
+    aspect-ratio: 1 / 1.414;
+    background: #fff;
+    outline: 1px solid rgb(2 8 135 / 0.5);
+    outline-offset: 2px;
+  }
+  .is-colour .ah__sheet {
+    background: linear-gradient(var(--lavender) 0 62%, var(--ultramarine) 0);
+  }
+  .ah__pl {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .ah__pl b {
+    font: italic 400 1.35rem/1 var(--font-display);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.35s;
+  }
+  .ah__pl small {
+    font: 0.56rem/1 var(--font-din);
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    text-decoration: none;
-    color: var(--ultramarine);
-    transition:
-      background-color 0.25s,
-      color 0.25s;
+    opacity: 0.75;
   }
-  .ah__print a::before {
-    content: '↓';
-    font: 0.9rem/1 var(--font-body);
-  }
-  .ah__print a:is(:hover, :focus-visible) {
-    background: var(--ultramarine);
-    color: var(--lavender);
+  .ah__print a:is(:hover, :focus-visible) .ah__pl b {
+    background-size: 100% 1px;
   }
   /* the standfirst: Instrument, as large as a cover line, its first letter an initial */
   .ah__d {
@@ -964,6 +985,10 @@
     }
     .ah > .ah__fig {
       grid-column: 1 / -1;
+    }
+    .ah__print::before,
+    .ah__print::after {
+      display: none;
     }
     .ax__text {
       font-size: 1.14rem;

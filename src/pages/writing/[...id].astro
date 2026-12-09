@@ -91,8 +91,20 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
     {
       pdf && (
         <p class="ah__print">
-          <a href={pdf.white} download={`${pdfName}.pdf`}>PDF</a>
-          <a href={pdf.colour} download={`${pdfName} (colour).pdf`}>PDF in colour</a>
+          <a href={pdf.white} download={`${pdfName}.pdf`}>
+            <span class="ah__sheet" aria-hidden="true" />
+            <span class="ah__pl">
+              <b>On white</b>
+              <small>PDF · A4</small>
+            </span>
+          </a>
+          <a class="is-colour" href={pdf.colour} download={`${pdfName} (colour).pdf`}>
+            <span class="ah__sheet" aria-hidden="true" />
+            <span class="ah__pl">
+              <b>In colour</b>
+              <small>PDF · A4</small>
+            </span>
+          </a>
         </p>
       )
     }
