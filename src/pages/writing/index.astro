@@ -1,278 +1,315 @@
 ---
 /**
- * Writings: the newest piece large, then everything as one numbered list,
- * filterable by kind. Posts are Markdown/MDX files in src/content/writing.
+ * Writings, set as the contents page of one book that is still being written
+ * (after Neue Grafik-style magazine contents). Each kind is a part, turned
+ * down the left edge; each piece gets a "page", counted at 250 words a page
+ * from the first piece of the first part, and the page number is the picture.
+ * Posts are Markdown/MDX files in src/content/writing.
  */
-import { Image } from 'astro:assets'
 import Base from '@/layouts/Base.astro'
 import { emphasize, getPosts, wordCount } from '@/lib/utils'
 import { WRITING_KINDS } from '@/content.config'
-import lilyPale from '@/assets/home/lily-pale.png'
 
+const WORDS_PER_PAGE = 250
 const posts = await getPosts()
-const latest = posts[0]
-const kinds = (Object.keys(WRITING_KINDS) as (keyof typeof WRITING_KINDS)[]).filter((k) => posts.some((p) => p.data.kind === k))
-const date = (d: Date, long = false) =>
-  d.toLocaleDateString('en-GB', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' }).toUpperCase()
+const newest = posts[0]?.id
+const kinds = Object.keys(WRITING_KINDS) as (keyof typeof WRITING_KINDS)[]
+const roman = ['I', 'II', 'III', 'IV', 'V']
+const blurb: Record<string, string> = {
+  essay: 'Finished pieces, argued to the end.',
+  note: 'Thinking out loud, mostly about what I am reading.',
+  journal: 'A diary of sorts.',
+}
+
+// pages run on through the book: part by part, oldest piece first
+let page = 1
+const parts = kinds.map((kind, i) => ({
+  kind,
+  label: WRITING_KINDS[kind].label,
+  roman: roman[i],
+  items: posts
+    .filter((p) => p.data.kind === kind)
+    .reverse()
+    .map((p) => {
+      const words = wordCount(p.body)
+      const at = page
+      page += Math.max(1, Math.ceil(words / WORDS_PER_PAGE))
+      return { p, page: at, mins: Math.max(1, Math.round(words / 230)), isNew: p.id === newest }
+    }),
+}))
+const pages = page - 1
+const front = [
+  { title: 'About the author', href: '/about', page: 'v' },
+  { title: 'Subscribe by rss', href: '/rss.xml', page: 'vi' },
+]
 const pad = (n: number) => String(n).padStart(2, '0')
-const one = (k: string) => WRITING_KINDS[k as keyof typeof WRITING_KINDS].label.replace(/s$/, '').toLowerCase()
+const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 ---
 
 <Base title="Writings" description="Essays, notes and a journal.">
-  <header class="wh">
-    <h1 class="wh__t">Writings</h1>
-    <nav class="wh__nav" aria-label="filter by kind">
-      <button type="button" class="is-on" data-kind="">(all)</button>
-      {kinds.map((k) => <button type="button" data-kind={k}>({WRITING_KINDS[k].label.toLowerCase()})</button>)}
-      <a href="/rss.xml">(rss ↗)</a>
-    </nav>
-    <p class="wh__lede">
-      Essays, notes and a journal. Essays are finished, expository (if technical) or non-technical. Notes are a
-      little more technical, and the journal is a digital diary of sorts.
-    </p>
-  </header>
+  <div class="fo">
+    <header class="fo__h">
+      <h1>Contents</h1>
+      <dl>
+        <div><dt class="k">pieces</dt><dd>{pad(posts.length)}</dd></div>
+        <div><dt class="k">pages</dt><dd>{pad(pages)}</dd></div>
+        <div><dt class="k">parts</dt><dd>{pad(parts.length)}</dd></div>
+      </dl>
+      <nav class="fo__front" aria-label="front matter">
+        {front.map((f) => <a href={f.href}><span class="k">{f.page}</span> {f.title}</a>)}
+      </nav>
+    </header>
 
-  {
-    latest && (
-      <a class="feat" href={`/writing/${latest.id}`}>
-        {
-          latest.data.image ? (
-            <Image src={latest.data.image} alt="" widths={[700, 1100, 1500]} sizes="(min-width: 900px) 52vw, 92vw" class="feat__img" loading="eager" />
+    {
+      parts.map((part) => (
+        <section class:list={['fo__part', { 'is-empty': !part.items.length }]} aria-label={part.label}>
+          <h2>
+            <span class="k">part {part.roman}</span>
+            <span>{part.label}</span>
+          </h2>
+          {part.items.length ? (
+            <ol role="list" class="fo__grid">
+              {part.items.map(({ p, page, mins, isNew }) => (
+                <li>
+                  <a href={`/writing/${p.id}`}>
+                    <span class="fo__p">{page}</span>
+                    {isNew && <span class="fo__new">new!</span>}
+                    <span class="k fo__m">
+                      {date(p.data.date)} · {mins} min{p.data.author && ` · by ${p.data.author}`}
+                    </span>
+                    <span class="fo__t" set:html={emphasize(p.data.title)} />
+                    {p.data.description && <span class="fo__d">{p.data.description}</span>}
+                  </a>
+                </li>
+              ))}
+            </ol>
           ) : (
-            // fallback image: the pale lily
-            <span class="feat__img feat__lily">
-              <Image src={lilyPale} alt="" widths={[600, 1000, 1334]} sizes="(min-width: 900px) 46vw, 82vw" loading="eager" />
-            </span>
-          )
-        }
-        <div class="feat__txt">
-          <p class="k">
-            LATEST · {one(latest.data.kind).toUpperCase()}{latest.data.author && ` · BY ${latest.data.author.toUpperCase()}`} · {date(latest.data.date, true)}
-          </p>
-          <h2 set:html={emphasize(latest.data.title)} />
-          {latest.data.description && <p class="feat__d">{latest.data.description}</p>}
-          <p class="k">
-            {wordCount(latest.body).toLocaleString('en-GB')} WORDS · {Math.max(1, Math.round(wordCount(latest.body) / 230))} MIN
-          </p>
-        </div>
-      </a>
-    )
-  }
-
-  <section class="ws" aria-label="everything">
-    <header class="ws__top"><span>I · EVERYTHING</span><span class="ws__count">{pad(posts.length)}</span></header>
-    <ol class="wl" role="list">
-      {
-        posts.map((p, i) => (
-          <li data-kind={p.data.kind}>
-            <a class="we" href={`/writing/${p.id}`}>
-              <span class="we__n">{pad(posts.length - i)}</span>
-              <span class="we__t" set:html={emphasize(p.data.title)} />
-              {p.data.description && <span class="we__d">{p.data.description}</span>}
-              <span class="we__m">
-                <span class="chip">{one(p.data.kind)}</span>
-                {p.data.author && `BY ${p.data.author.toUpperCase()} · `}{date(p.data.date)} · {wordCount(p.body).toLocaleString('en-GB')} WORDS
-              </span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
+            <p class="fo__none">
+              {blurb[part.kind]} <span class="k">forthcoming</span>
+            </p>
+          )}
+        </section>
+      ))
+    }
+  </div>
 </Base>
 
-<script>
-  const setup = () => {
-    const nav = document.querySelector<HTMLElement>('.wh__nav')
-    if (!nav || nav.dataset.ready) return
-    nav.dataset.ready = '1'
-    const rows = [...document.querySelectorAll<HTMLElement>('.wl li')]
-    const count = document.querySelector('.ws__count')!
-    nav.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]')
-      if (!b) return
-      const k = b.dataset.kind
-      nav.querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b))
-      let n = 0
-      rows.forEach((r) => {
-        r.hidden = !!k && r.dataset.kind !== k
-        if (!r.hidden) n++
-      })
-      count.textContent = String(n).padStart(2, '0')
-    })
-  }
-  document.addEventListener('astro:page-load', setup)
-</script>
-
 <style>
-  .wh {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 1.5rem 3rem;
-    align-items: end;
-    padding: 7rem 4vw 0;
+  .k {
+    font: 0.64rem/1.3 var(--font-din);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .fo {
+    padding: 7rem 4vw 7rem;
     color: var(--ultramarine);
   }
-  .wh__t {
-    margin: 0;
-    font: 400 clamp(4rem, 11vw, 10rem) / 0.9 var(--font-din);
+  .fo a {
+    color: inherit;
+    text-decoration: none;
   }
-  .wh__nav {
+  .fo :global(em) {
+    font-style: italic;
+  }
+
+  /* masthead: the title, three running figures, and the front matter */
+  .fo__h {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem 1.2rem;
+    align-items: end;
+    padding-bottom: 1.2rem;
+    border-bottom: 1.5px solid var(--ultramarine);
+  }
+  .fo__h h1 {
+    grid-column: 1 / 8;
+    margin: 0;
+    font: 400 clamp(4.6rem, 13vw, 13rem) / 0.8 var(--font-din);
+    letter-spacing: -0.02em;
+  }
+  .fo__h dl {
+    grid-column: 8 / 13;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 0;
+  }
+  .fo__h dl div {
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--ultramarine);
+  }
+  .fo__h dd {
+    margin: 0.2rem 0 0;
+    font: 400 3rem/1 var(--font-display);
+  }
+  .fo__front {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.4rem;
-    font: 400 0.72rem/1.4 var(--font-din); letter-spacing: 0.16em; text-transform: uppercase; font-style: normal;
+    gap: 0.4rem 2.4rem;
+    font: italic 1.1rem var(--font-body);
   }
-  .wh__nav button,
-  .wh__nav a {
-    all: unset;
-    cursor: pointer;
-    opacity: 0.55;
-    transition: opacity 0.25s;
-  }
-  .wh__nav a {
-    opacity: 1;
-  }
-  .wh__nav button:hover,
-  .wh__nav .is-on {
-    opacity: 1;
-  }
-  .wh__nav .is-on,
-  .wh__nav a:hover {
+  .fo__front a:hover {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
-  .wh__lede {
-    grid-column: 1 / -1;
-    max-width: 36rem;
-    font: 1.2rem/1.5 var(--font-body);
-    color: #11135a;
+  .fo__front .k {
+    margin-right: 0.3rem;
+    font-style: normal;
   }
 
-  .k {
-    font: 0.7rem var(--font-din);
-    letter-spacing: 0.18em;
-  }
-  .feat {
+  /* a part: its label turned 90° down the left edge */
+  .fo__part {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 4vw;
-    align-items: end;
-    padding: 4rem 4vw 0;
-    color: var(--ultramarine);
-    text-decoration: none;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    border-bottom: 1px solid var(--ultramarine);
   }
-  .feat__img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    box-shadow: 0 30px 60px -36px rgb(17 19 90 / 0.8);
-    transition: filter 0.6s;
-  }
-  .feat:hover .feat__img {
-    filter: saturate(1.15);
-  }
-  .feat__lily {
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    background: var(--lavender-deep);
-  }
-  .feat__lily :global(img) {
-    width: 86%;
-    height: auto;
-    translate: 3% 4%;
-    transition: scale 0.9s var(--ease-out);
-  }
-  .feat:hover .feat__lily :global(img) {
-    scale: 1.03;
-  }
-  .feat h2 {
-    margin: 1rem 0;
-    font: 400 clamp(3rem, 6vw, 6rem) / 0.95 var(--font-display);
-    letter-spacing: -0.02em;
-    transition: translate 0.5s var(--ease-out);
-  }
-  .feat:hover h2 {
-    translate: 0.5rem 0;
-  }
-  .feat h2 :global(em),
-  .we__t :global(em) {
-    font-style: italic;
-  }
-  .feat__d {
-    margin-bottom: 1.4rem;
-    font: italic 1.35rem/1.35 var(--font-body);
-    color: #11135a;
-  }
-
-  .ws {
-    padding: 5rem 4vw 6rem;
-    color: var(--ultramarine);
-  }
-  .ws__top {
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: 1rem;
-    border-bottom: 1.5px solid var(--ultramarine);
-    font: 0.75rem var(--font-din);
-    letter-spacing: 0.18em;
-  }
-  .wl li[hidden] {
-    display: none;
-  }
-  .we {
-    display: grid;
-    grid-template-columns: 5rem 1fr auto;
-    grid-template-areas: 'n t m' 'n d m';
-    gap: 0.3rem 2rem;
-    align-items: baseline;
-    padding: 1.8rem 0;
-    border-bottom: 1px solid rgb(2 8 135 / 0.3);
-    text-decoration: none;
-  }
-  .we__n {
-    grid-area: n;
-    font: 0.75rem var(--font-din);
-    letter-spacing: 0.16em;
-  }
-  .we__t {
-    grid-area: t;
-    font: 400 clamp(2.2rem, 4vw, 3.6rem) / 1 var(--font-display);
-    letter-spacing: -0.01em;
-    transition: translate 0.5s var(--ease-out);
-  }
-  .we:hover .we__t {
-    translate: 0.6rem 0;
-  }
-  .we__d {
-    grid-area: d;
-    font: italic 1.15rem var(--font-body);
-    color: #11135a;
-  }
-  .we__m {
-    grid-area: m;
+  .fo__part h2 {
     display: flex;
     gap: 1rem;
-    align-items: baseline;
-    font: 0.66rem var(--font-din);
-    letter-spacing: 0.16em;
+    align-items: center;
+    margin: 0;
+    padding: 1.2rem 0;
+    border-right: 1px solid var(--ultramarine);
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font: 400 1.6rem/1 var(--font-display);
   }
-  .chip {
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgb(2 8 135 / 0.45);
-    text-transform: uppercase;
+  .is-empty h2 {
+    opacity: 0.5;
   }
-  @media (max-width: 860px) {
-    .wh,
-    .feat {
+
+  .fo__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fo__grid li {
+    border-right: 1px solid var(--rule);
+  }
+  .fo__grid a {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 1rem 1.4rem 2rem;
+    transition: background-color 0.4s;
+  }
+  .fo__grid a:hover {
+    background: color-mix(in oklab, var(--mist) 30%, transparent);
+  }
+  /* the page number is the picture */
+  .fo__p {
+    font: 400 clamp(6rem, 11vw, 10rem) / 0.8 var(--font-display);
+    letter-spacing: -0.04em;
+    transition: translate 0.5s var(--ease-out);
+  }
+  .fo__grid a:hover .fo__p {
+    translate: 0.4rem 0;
+    font-style: italic;
+  }
+  .fo__new {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.4rem;
+    font: 2.6rem/1 var(--font-louise);
+    rotate: -8deg;
+    transition: rotate 0.5s var(--ease-out);
+  }
+  .fo__grid a:hover .fo__new {
+    rotate: -2deg;
+  }
+  .fo__m {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--ultramarine);
+  }
+  .fo__t {
+    font: 400 1.9rem/1.05 var(--font-display);
+    text-wrap: balance;
+  }
+  .fo__d {
+    font: italic 1.05rem/1.4 var(--font-body);
+    color: var(--ink);
+  }
+  .fo__none {
+    margin: 0;
+    padding: 1.4rem;
+    font: italic 1.15rem var(--font-body);
+    opacity: 0.55;
+  }
+  .fo__none .k {
+    margin-left: 0.6rem;
+    font-style: normal;
+  }
+
+  @media (max-width: 1100px) {
+    .fo__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .fo {
+      padding-top: 6rem;
+    }
+    .fo__h {
       grid-template-columns: 1fr;
     }
-    .we {
-      grid-template-columns: 2.6rem 1fr;
-      grid-template-areas: 'n t' 'n d' 'n m';
+    .fo__h h1,
+    .fo__h dl,
+    .fo__front {
+      grid-column: 1;
+    }
+    .fo__h h1 {
+      font-size: clamp(4rem, 22vw, 5.4rem);
+    }
+    .fo__front {
+      flex-direction: column;
+    }
+    .fo__part {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+    }
+    .fo__part h2 {
+      padding: 0.8rem 0;
+      font-size: 1.3rem;
+    }
+    .fo__grid {
+      grid-template-columns: 1fr;
+    }
+    .fo__grid li {
+      border-right: 0;
+    }
+    .fo__grid li + li {
+      border-top: 1px solid var(--rule);
+    }
+    .fo__grid a {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1rem;
+      padding: 1rem 0 1.4rem 1rem;
+    }
+    .fo__p {
+      grid-row: span 2;
+      font-size: 5rem;
+    }
+    .fo__m {
+      align-self: end;
+    }
+    .fo__t {
+      font-size: 1.7rem;
+    }
+    .fo__d {
+      grid-column: 1 / -1;
+    }
+    /* on phones the new! moves to the top left, over the page number */
+    .fo__new {
+      top: 0.85rem;
+      right: auto;
+      left: -2.4rem;
+      z-index: 1;
+      font-size: 1.9rem;
+    }
+    .fo__grid a:has(.fo__new) {
+      padding-top: 2.8rem;
     }
   }
 </style>
