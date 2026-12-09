@@ -2,13 +2,32 @@
 //
 // Articles carry subject tags; on the page the tags become filters (pick one or
 // several, or search). Add a tag by using it; it shows up as a filter by itself.
-// Videos are grouped by topic; their titles and thumbnails come from YouTube at
-// build time, so a bare link is enough.
+// `division` is the broad division it's listed under (see `articleHeadings` below).
+// `highlight: true` puts an article in the Highlights block at the top instead,
+// shown large, with its note (if it has one) as the point.
+// Videos are grouped by topic. The title here is shown when YouTube can't be
+// reached at build time; the thumbnail comes from YouTube.
 // Pictures appear in the draggable field on the page: drop the file in src/assets/pinboard and add
 // its name here. A caption and a link are optional; newest at the top is fine.
 export interface Quote { text: string; by?: string }
-export interface Article { title: string; href: string; tags: string[]; note?: string }
-export interface VideoGroup { topic: string; videos: string[] }
+// The headings of the article blocks on the page.
+//   highlights: the block of articles marked `highlight: true`, shown first
+//   divisions:  the broad divisions, in the order they appear. Each article's
+//               `division` is one of the keys on the left; the text on the
+//               right is the heading. Rename a heading here and every article
+//               under it follows; add a line to add a division.
+export const articleHeadings = {
+  highlights: 'Highlights',
+  divisions: {
+    maths: 'Maths & physics',
+    learning: 'Learning & living',
+    history: 'History & the net',
+    essays: 'Essays & elsewhere',
+  },
+}
+export type Division = keyof typeof articleHeadings.divisions
+export interface Article { title: string; href: string; tags: string[]; division: Division; note?: string; highlight?: boolean }
+export interface VideoGroup { topic: string; videos: { url: string; title: string }[] }
 export interface Picture { file: string; alt: string; caption?: string; href?: string }
 
 export const quotes: Quote[] = [
@@ -40,106 +59,106 @@ export const quotes: Quote[] = [
 ]
 
 export const articles: Article[] = [
-  { title: "Mathematical Formalisation of Dimensional Analysis", href: "https://terrytao.wordpress.com/2012/12/29/a-mathematical-formalisation-of-dimensional-analysis/", tags: ["math", "physics"] },
-  { title: "Didaktikogenic Physics Misconceptions", href: "https://dsimanek.vialattea.net/scenario/miscon.htm", tags: ["physics", "learning"] },
-  { title: "Great Mathematicians on Math Competitions and “Genius”", href: "https://www.lesswrong.com/posts/EdFDwjsLNpgtTMJAp/great-mathematicians-on-math-competitions-and-genius", tags: ["math", "learning", "rationality"] },
-  { title: "Danger of Analogies", href: "https://dsimanek.vialattea.net/scenario/analogy.htm", tags: ["physics", "learning"] },
-  { title: "So You Want to Be a Physicist: A 22 Part Guide", href: "https://www.physicsforums.com/threads/so-you-want-to-be-a-physicist-a-22-part-guide.240792/", tags: ["physics", "learning"] },
-  { title: "Infinitely Many Stages of Grief", href: "https://blog.evanchen.cc/2024/04/05/grief/", tags: ["learning", "life"] },
-  { title: "A Story of A Town", href: "https://blog.evanchen.cc/2023/10/23/a-story-of-a-town/", tags: ["learning", "life"] },
-  { title: "On Choosing Exercises", href: "https://blog.evanchen.cc/2020/06/14/on-choosing-exercises/", tags: ["math", "learning"] },
-  { title: "Terence Tao's Career Advice", href: "https://terrytao.wordpress.com/career-advice/", tags: ["math", "learning"] },
-  { title: "Bartosz Ciechanowski's articles", href: "https://ciechanow.ski/archives/", tags: ["science", "visual"], note: "Really wonderful, definitely worth having a look at." },
-  { title: "Coffin Problems", href: "https://www.tanyakhovanova.com/Coffins/coffinsmain.html", tags: ["math", "history"], note: "Especially interesting for the history behind them." },
-  { title: "What Football Will Look Like in the Future", href: "https://www.sbnation.com/a/17776-football/chapter-1", tags: ["fiction"] },
-  { title: "The Pudding", href: "https://pudding.cool/", tags: ["visual", "culture"] },
-  { title: "The Age of the Essay", href: "https://paulgraham.com/essay.html", tags: ["writing"] },
-  { title: "What You Can't Say", href: "https://paulgraham.com/say.html", tags: ["rationality", "writing"] },
-  { title: "The GNU Manifesto", href: "https://www.gnu.org/gnu/manifesto.en.html", tags: ["computing"] },
-  { title: "The Hitler - Mannerheim Conversation", href: "https://www.youtube.com/watch?v=ClR9tcpKZec", tags: ["history"], note: "Very interesting historically." },
-  { title: "Project MK-ULTRA", href: "https://www.cia.gov/readingroom/docs/project%20mk-ultra%5B15545700%5D.pdf", tags: ["history"] },
-  { title: "History of the Net", href: "/files/god.txt", tags: ["computing", "history"] },
-  { title: "HOUNDING TEENAGE HACKERS DON'T PLUG THOSE LEAKY COMPUTERS", href: "/files/hunt.txt", tags: ["computing", "history"], note: "A funny txt file written in 1984." },
-  { title: "CIA Memo on Communist Brainwashing.", href: "/files/ciabranwashing.txt", tags: ["history"] },
-  { title: "Etymology of “Foo”", href: "https://datatracker.ietf.org/doc/html/rfc3092", tags: ["computing"] },
-  { title: "Are there any important biographies of nobodies?", href: "https://history.stackexchange.com/questions/52991/are-there-any-important-biographies-of-nobodies", tags: ["history"] },
+  { title: "Mathematical Formalisation of Dimensional Analysis", href: "https://terrytao.wordpress.com/2012/12/29/a-mathematical-formalisation-of-dimensional-analysis/", tags: ["math", "physics"], division: "maths" },
+  { title: "Didaktikogenic Physics Misconceptions", href: "https://dsimanek.vialattea.net/scenario/miscon.htm", tags: ["physics", "learning"], division: "maths" },
+  { title: "Great Mathematicians on Math Competitions and “Genius”", href: "https://www.lesswrong.com/posts/EdFDwjsLNpgtTMJAp/great-mathematicians-on-math-competitions-and-genius", tags: ["math", "learning", "rationality"], division: "maths" },
+  { title: "Danger of Analogies", href: "https://dsimanek.vialattea.net/scenario/analogy.htm", tags: ["physics", "learning"], division: "maths" },
+  { title: "So You Want to Be a Physicist: A 22 Part Guide", href: "https://www.physicsforums.com/threads/so-you-want-to-be-a-physicist-a-22-part-guide.240792/", tags: ["physics", "learning"], division: "maths" },
+  { title: "Infinitely Many Stages of Grief", href: "https://blog.evanchen.cc/2024/04/05/grief/", tags: ["learning", "life"], division: "learning", highlight: true },
+  { title: "A Story of A Town", href: "https://blog.evanchen.cc/2023/10/23/a-story-of-a-town/", tags: ["learning", "life"], division: "learning" },
+  { title: "On Choosing Exercises", href: "https://blog.evanchen.cc/2020/06/14/on-choosing-exercises/", tags: ["math", "learning"], division: "learning" },
+  { title: "Terence Tao's Career Advice", href: "https://terrytao.wordpress.com/career-advice/", tags: ["math", "learning"], division: "learning" },
+  { title: "Bartosz Ciechanowski's articles", href: "https://ciechanow.ski/archives/", tags: ["science", "visual"], division: "essays", note: "Really wonderful, definitely worth having a look at.", highlight: true },
+  { title: "Coffin Problems", href: "https://www.tanyakhovanova.com/Coffins/coffinsmain.html", tags: ["math", "history"], division: "maths", note: "Especially interesting for the history behind them.", highlight: true },
+  { title: "What Football Will Look Like in the Future", href: "https://www.sbnation.com/a/17776-football/chapter-1", tags: ["fiction"], division: "essays" },
+  { title: "The Pudding", href: "https://pudding.cool/", tags: ["visual", "culture"], division: "essays" },
+  { title: "The Age of the Essay", href: "https://paulgraham.com/essay.html", tags: ["writing"], division: "essays" },
+  { title: "What You Can't Say", href: "https://paulgraham.com/say.html", tags: ["rationality", "writing"], division: "essays" },
+  { title: "The GNU Manifesto", href: "https://www.gnu.org/gnu/manifesto.en.html", tags: ["computing"], division: "history" },
+  { title: "The Hitler - Mannerheim Conversation", href: "https://www.youtube.com/watch?v=ClR9tcpKZec", tags: ["history"], division: "history", note: "Very interesting historically." },
+  { title: "Project MK-ULTRA", href: "https://www.cia.gov/readingroom/docs/project%20mk-ultra%5B15545700%5D.pdf", tags: ["history"], division: "history" },
+  { title: "History of the Net", href: "/files/god.txt", tags: ["computing", "history"], division: "history" },
+  { title: "HOUNDING TEENAGE HACKERS DON'T PLUG THOSE LEAKY COMPUTERS", href: "/files/hunt.txt", tags: ["computing", "history"], division: "history", note: "A funny txt file written in 1984.", highlight: true },
+  { title: "CIA Memo on Communist Brainwashing.", href: "/files/ciabranwashing.txt", tags: ["history"], division: "history" },
+  { title: "Etymology of “Foo”", href: "https://datatracker.ietf.org/doc/html/rfc3092", tags: ["computing"], division: "history" },
+  { title: "Are there any important biographies of nobodies?", href: "https://history.stackexchange.com/questions/52991/are-there-any-important-biographies-of-nobodies", tags: ["history"], division: "history" },
 ]
 
-// Grouped by topic (my guesses from the titles; move freely). The comment is the title, for finding things.
+// Grouped by topic (my guesses from the titles; move freely).
 export const videos: VideoGroup[] = [
   {
     topic: "Living, and how to",
     videos: [
-      "https://www.youtube.com/watch?v=cGzBaSBdikA", // The Infinite Weight of Mediocrity
-      "https://youtu.be/ZHvstGX1d4U?si=cpmQrn3naV2XNct2", // I only wanted to be normal...
-      "https://www.youtube.com/watch?v=NESBtODxNVA", // Existential Crisis in Class
-      "https://youtu.be/6QltxZ-vPMc?si=-Z5pZZzJDmSar6o1E", // Why we can't focus.
-      "https://www.youtube.com/watch?v=lhb62S3-eAY", // Nihilism.mp4
-      "https://www.youtube.com/watch?v=kcjK9HSFqMs", // people strive to be fantasies of themselves
-      "https://www.youtube.com/watch?v=hi97EGoLmGE", // forming real human connections? sounds fake but ok
-      "https://www.youtube.com/watch?v=jKV-cym4QfQ", // i could write my magnum opus or i could simply go to bed
-      "https://www.youtube.com/watch?v=pg_5L4OgyLM", // what is love. baby you're hurting me ow ow ow
-      "https://www.youtube.com/watch?v=mPXLP9mYRi4", // if i'm you and you're me then...who's that
-      "https://youtu.be/PV7_JIylFH0?si=JYugBR4ddjSmcBN-", // "I'll never amount to anything"
-      "https://www.youtube.com/watch?v=JCQs4JEg6kY", // You Can't Hate Yourself Into Loving Yourself
-      "https://www.youtube.com/watch?v=pe2acVlqrJw", // Genetic grief
-      "https://youtu.be/iNKqWaimAc0?si=REUT8KVuvdTvrZur", // Empathy for the Inanimate
+      { url: "https://www.youtube.com/watch?v=cGzBaSBdikA", title: "The Infinite Weight of Mediocrity" },
+      { url: "https://youtu.be/ZHvstGX1d4U?si=cpmQrn3naV2XNct2", title: "I only wanted to be normal..." },
+      { url: "https://www.youtube.com/watch?v=NESBtODxNVA", title: "Existential Crisis in Class" },
+      { url: "https://youtu.be/6QltxZ-vPMc?si=-Z5pZZzJDmSar6o1E", title: "Why we can't focus." },
+      { url: "https://www.youtube.com/watch?v=lhb62S3-eAY", title: "Nihilism.mp4" },
+      { url: "https://www.youtube.com/watch?v=kcjK9HSFqMs", title: "people strive to be fantasies of themselves" },
+      { url: "https://www.youtube.com/watch?v=hi97EGoLmGE", title: "forming real human connections? sounds fake but ok" },
+      { url: "https://www.youtube.com/watch?v=jKV-cym4QfQ", title: "i could write my magnum opus or i could simply go to bed" },
+      { url: "https://www.youtube.com/watch?v=pg_5L4OgyLM", title: "what is love. baby you're hurting me ow ow ow" },
+      { url: "https://www.youtube.com/watch?v=mPXLP9mYRi4", title: "if i'm you and you're me then...who's that" },
+      { url: "https://youtu.be/PV7_JIylFH0?si=JYugBR4ddjSmcBN-", title: "\"I'll never amount to anything\"" },
+      { url: "https://www.youtube.com/watch?v=JCQs4JEg6kY", title: "You Can't Hate Yourself Into Loving Yourself" },
+      { url: "https://www.youtube.com/watch?v=pe2acVlqrJw", title: "Genetic grief" },
+      { url: "https://youtu.be/iNKqWaimAc0?si=REUT8KVuvdTvrZur", title: "Empathy for the Inanimate" },
     ],
   },
   {
     topic: "Art, writing and culture",
     videos: [
-      "https://www.youtube.com/watch?v=AlF3fWHIu_I", // Why Writing Fiction is Worth It
-      "https://www.youtube.com/watch?v=rZwlAcQVzDE", // Who Can Write Whose Story?
-      "https://www.youtube.com/watch?v=iqW9sexNdZg", // The Charlie Rose Paradox
-      "https://youtu.be/6Ft_sVB0rOM?si=LLx3uG6Brp_4OniX", // Sitcom Simulacrum
-      "https://youtu.be/FseXEJ7myk4?si=x-kalbnXrada-8v7", // The Alt-Right in Tabletop Games
-      "https://youtu.be/F3fdXYQCDZ8?si=3xlpX8Twk5_o7vah", // What Does "the" Even Mean?
-      "https://www.youtube.com/watch?v=I65oL91O_aM", // Atypography - Art Movement Introduction
-      "https://www.youtube.com/watch?v=huYpeHW7eGM", // I Typed a Dog
+      { url: "https://www.youtube.com/watch?v=AlF3fWHIu_I", title: "Why Writing Fiction is Worth It" },
+      { url: "https://www.youtube.com/watch?v=rZwlAcQVzDE", title: "Who Can Write Whose Story?" },
+      { url: "https://www.youtube.com/watch?v=iqW9sexNdZg", title: "The Charlie Rose Paradox" },
+      { url: "https://youtu.be/6Ft_sVB0rOM?si=LLx3uG6Brp_4OniX", title: "Sitcom Simulacrum" },
+      { url: "https://youtu.be/FseXEJ7myk4?si=x-kalbnXrada-8v7", title: "The Alt-Right in Tabletop Games" },
+      { url: "https://youtu.be/F3fdXYQCDZ8?si=3xlpX8Twk5_o7vah", title: "What Does \"the\" Even Mean?" },
+      { url: "https://www.youtube.com/watch?v=I65oL91O_aM", title: "Atypography - Art Movement Introduction" },
+      { url: "https://www.youtube.com/watch?v=huYpeHW7eGM", title: "I Typed a Dog" },
     ],
   },
   {
     topic: "Stories and short films",
     videos: [
-      "https://www.youtube.com/watch?v=RrUqhfGgL3o", // There Are Mountains in the Clouds
-      "https://www.youtube.com/watch?v=zgXgkpu7pkg", // Birds Do Not Sing in Caves
-      "https://www.youtube.com/watch?v=mDjrTkssZmE", // O, Death!
-      "https://www.youtube.com/watch?v=ZOkRF3Xp_4E", // Yes, You Are Living in a Simulation
-      "https://www.youtube.com/watch?v=dzdMceG49Wc", // Elysium
-      "https://www.youtube.com/watch?v=ZZOqk8W-a24", // The Diary of a Teenager
-      "https://www.youtube.com/watch?v=FqkEQ6jRJUk", // half time.
-      "https://www.youtube.com/watch?v=FfNZFspSmD4", // BRIEFCHASE
-      "https://www.youtube.com/watch?v=8kUDvn_N_Ow", // no, the moon.
-      "https://youtu.be/DcINv6NePZc?si=-sCz7JQJqn0Ei4rq", // Socialization Simulator
-      "https://www.youtube.com/watch?v=_aAN1bPzpTU", // Switzerland
-      "https://www.youtube.com/watch?v=BCpFTsuuQv0", // everything (and more)
+      { url: "https://www.youtube.com/watch?v=RrUqhfGgL3o", title: "There Are Mountains in the Clouds" },
+      { url: "https://www.youtube.com/watch?v=zgXgkpu7pkg", title: "Birds Do Not Sing in Caves" },
+      { url: "https://www.youtube.com/watch?v=mDjrTkssZmE", title: "O, Death!" },
+      { url: "https://www.youtube.com/watch?v=ZOkRF3Xp_4E", title: "Yes, You Are Living in a Simulation" },
+      { url: "https://www.youtube.com/watch?v=dzdMceG49Wc", title: "Elysium" },
+      { url: "https://www.youtube.com/watch?v=ZZOqk8W-a24", title: "The Diary of a Teenager" },
+      { url: "https://www.youtube.com/watch?v=FqkEQ6jRJUk", title: "half time." },
+      { url: "https://www.youtube.com/watch?v=FfNZFspSmD4", title: "BRIEFCHASE" },
+      { url: "https://www.youtube.com/watch?v=8kUDvn_N_Ow", title: "no, the moon." },
+      { url: "https://youtu.be/DcINv6NePZc?si=-sCz7JQJqn0Ei4rq", title: "Socialization Simulator" },
+      { url: "https://www.youtube.com/watch?v=_aAN1bPzpTU", title: "Switzerland" },
+      { url: "https://www.youtube.com/watch?v=BCpFTsuuQv0", title: "everything (and more)" },
     ],
   },
   {
     topic: "Music",
     videos: [
-      "https://youtu.be/N8xpAZJp0fU?si=yY5jjBvjpltqoSyZ", // an astronomer meets a violinist
-      "https://www.youtube.com/watch?v=Xe2Pr4omHMs", // glimpse of us if chopin composed it
-      "https://www.youtube.com/watch?v=qGHXXBOyomE", // 안코하/杏こは  - I Do Adore
-      "https://www.youtube.com/watch?v=plEw2WNkd9Y", // i feel this is the best harmony ive ever written
+      { url: "https://youtu.be/N8xpAZJp0fU?si=yY5jjBvjpltqoSyZ", title: "an astronomer meets a violinist" },
+      { url: "https://www.youtube.com/watch?v=Xe2Pr4omHMs", title: "glimpse of us if chopin composed it" },
+      { url: "https://www.youtube.com/watch?v=qGHXXBOyomE", title: "\uc548\ucf54\ud558/\u674f\u3053\u306f  - I Do Adore" },
+      { url: "https://www.youtube.com/watch?v=plEw2WNkd9Y", title: "i feel this is the best harmony ive ever written" },
     ],
   },
   {
     topic: "Science and curiosities",
     videos: [
-      "https://youtu.be/zHL9GP_B30E?si=6R_NsUMG_rtj-F8J", // Illusions of Time
-      "https://www.youtube.com/watch?v=xHd4zsIbXJ0", // All The Ghosts You Will Be
-      "https://youtu.be/vjqt8T3tJIE?si=JSUAxxBxtBsKWvJw", // Did People Used To Look Older?
-      "https://www.youtube.com/watch?v=u6EuAUjq92k", // A First Look At Raytraced Audio
-      "https://youtu.be/mOJlg8g8_yw?si=41Cy5Bxnyjlb_ESU", // The History of Tetris World Records
+      { url: "https://youtu.be/zHL9GP_B30E?si=6R_NsUMG_rtj-F8J", title: "Illusions of Time" },
+      { url: "https://www.youtube.com/watch?v=xHd4zsIbXJ0", title: "All The Ghosts You Will Be" },
+      { url: "https://youtu.be/vjqt8T3tJIE?si=JSUAxxBxtBsKWvJw", title: "Did People Used To Look Older?" },
+      { url: "https://www.youtube.com/watch?v=u6EuAUjq92k", title: "A First Look At Raytraced Audio" },
+      { url: "https://youtu.be/mOJlg8g8_yw?si=41Cy5Bxnyjlb_ESU", title: "The History of Tetris World Records" },
     ],
   },
   {
     topic: "Making things",
     videos: [
-      "https://www.youtube.com/watch?v=b6rUk3YLsN0", // I Put a Mechanical Keyboard INSIDE My Laptop
-      "https://www.youtube.com/watch?v=PJccc3qpPh0", // I built an Ultrawide DS ... a DIY Steam Deck thingy.
+      { url: "https://www.youtube.com/watch?v=b6rUk3YLsN0", title: "I Put a Mechanical Keyboard INSIDE My Laptop" },
+      { url: "https://www.youtube.com/watch?v=PJccc3qpPh0", title: "I built an Ultrawide DS ... a DIY Steam Deck thingy." },
     ],
   },
 ]
