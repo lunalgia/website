@@ -10,7 +10,7 @@
 lede: 'A little more about me than fits on the front page.'
 ---
 
-Hello, I go by Lilian, if you care my legal name is <span class="redacted" data-reveal="You Lost The Game">Youlost TheGame</span>. I am a freshman at
+Hello, I go by Lilian, if you care my legal name is <span class="redacted" data-reveal="YouLost TheGame">YouLost TheGame</span>. I am a freshman at
 Chennai Mathematical Institute, majoring in Math and Physics.
 
 I tend to engage myself with a lot of things, so most of my interests are eclectic and half-baked, but primarily I
