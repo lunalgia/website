@@ -248,6 +248,11 @@
   .ax__text > p {
     text-align: justify;
   }
+  /* lines broken by hand (verse, ending a line with \ in Markdown): ragged, unhyphenated */
+  .ax__text > p:has(br) {
+    text-align: left;
+    hyphens: manual;
+  }
   /* paragraphs run on as in a book: no gap, the next one indented */
   .ax__text > p:has(+ p) {
     margin-bottom: 0;
@@ -268,12 +273,11 @@
     color: var(--ultramarine);
   }
   /* the rest of the first line in small capitals, as a lead-in; so too the first line
-     after each part's heading */
+     after each part's heading. It keeps the text's colour, so a link in it still shows */
   .ax__text > p.has-initial::first-line,
   .ax__text > h2:not(#footnote-label) + p::first-line {
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
-    color: var(--ultramarine);
   }
   .ax__text a {
     color: var(--ultramarine);

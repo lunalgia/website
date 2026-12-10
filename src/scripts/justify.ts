@@ -21,7 +21,7 @@ const setup = (text: HTMLElement) => {
   let timer = 0
   const paras = [...text.querySelectorAll<HTMLElement>(':scope > p')].filter(
     (p, i) =>
-      i > 0 && !p.previousElementSibling?.matches('h2') && !p.querySelector('math, img, code, svg'),
+      i > 0 && !p.previousElementSibling?.matches('h2') && !p.querySelector('math, img, code, svg, br'), // a paragraph with set line breaks (verse) keeps them
   )
   // the algorithm gives every line the full width, so an indented paragraph's indent
   // goes in as a box of its own: an inline-block it measures like a word
