@@ -1,12 +1,12 @@
 ---
 /**
- * Home section 2: Writings. The three kinds of writing with a short description
+ * Home section 2: Writings. The kinds of writing with a short description
  * each; hovering a kind shows its latest pieces. Positions are in board units
  * (1920 wide).
  */
 import { Image, getImage } from 'astro:assets'
 import { WRITING_KINDS } from '@/content.config'
-import { emphasize, getPosts } from '@/lib/utils'
+import { emphasize, getPosts, titleOf } from '@/lib/utils'
 import lily from '@/assets/home/lily.png'
 import lilyPale from '@/assets/home/lily-pale.png'
 
@@ -59,14 +59,16 @@ const letters = [
     </div>
   </div>
 
-  <h2 id="writings-title" class="writings__title" aria-label="Writings">
-    <svg viewBox="0 0 760 260" aria-hidden="true">
-      {letters.map(([ch, x]) => (
-        <text x={x} y="224.39">
-          {ch}
-        </text>
-      ))}
-    </svg>
+  <h2 id="writings-title" class="writings__title">
+    <a href="/writing" aria-label="Writings">
+      <svg viewBox="0 0 760 260" aria-hidden="true">
+        {letters.map(([ch, x]) => (
+          <text x={x} y="224.39">
+            {ch}
+          </text>
+        ))}
+      </svg>
+    </a>
   </h2>
 
   <div class="garden">
@@ -84,7 +86,7 @@ const letters = [
                 {k.items.map((p) => (
                   <li>
                     <a href={`/writing/${p.id}`}>
-                      <span class="garden__entry" set:html={emphasize(p.data.title)} />
+                      <span class="garden__entry" set:html={emphasize(titleOf(p))} />
                       <span class="garden__date">{date(p.data.date)}</span>
                     </a>
                   </li>
@@ -418,10 +420,19 @@ const letters = [
     width: 100%;
     overflow: visible;
   }
+  .writings__title a {
+    display: block;
+    text-decoration: none;
+  }
   .writings__title text {
     font-family: var(--font-din);
     font-size: 144px;
     fill: var(--lavender);
+    transition: fill 0.4s;
+  }
+  .writings__title a:hover text,
+  .writings__title a:focus-visible text {
+    fill: var(--mist);
   }
 
   .writings__clip {
