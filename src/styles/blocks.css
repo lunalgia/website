@@ -222,14 +222,54 @@
   }
 
   /* ---------- quotes ---------- */
-  /* excerpts, as in a book: indented, a size down, no rule */
+  /* excerpts, as in a book: indented, a size down; a large opening mark in Instrument hangs
+     at the top left, pale, as the part numbers do behind their headings */
   .ax__text blockquote:not(.env) {
+    position: relative;
     margin: var(--bk-space) 0;
-    padding: 0 2rem;
+    padding: 0 2rem 0 2.6rem;
     font-size: 0.93em;
     line-height: 1.55;
     color: #23266f;
     text-align: left;
+  }
+  .ax__text > blockquote:not(.env)::before {
+    content: '\201C';
+    position: absolute;
+    left: -0.1rem;
+    top: -0.12em;
+    font: 400 4.4rem/1 var(--font-display);
+    color: rgb(2 8 135 / 0.3);
+    pointer-events: none;
+  }
+  /* a quote with an attribution is set for display: Instrument italic in the ink,
+     a larger mark, and a hairline leading into the name */
+  .ax__text > blockquote.quote {
+    margin: calc(var(--bk-space) * 1.4) 0;
+    padding: 0.4rem 1rem 0 3.4rem;
+    font: italic 400 1.5rem/1.3 var(--font-display);
+    color: var(--ultramarine);
+    text-wrap: pretty;
+    hyphens: manual;
+  }
+  .ax__text > blockquote.quote::before {
+    top: -0.1em;
+    left: -0.2rem;
+    font-size: 6.4rem;
+    color: rgb(2 8 135 / 0.3);
+  }
+  .ax__text > blockquote.quote > .quote__by {
+    margin-top: 1rem !important;
+    font: 400 1rem/1.4 var(--font-body);
+    color: #11135a;
+  }
+  .ax__text > blockquote.quote > .quote__by::before {
+    content: '';
+    display: inline-block;
+    width: 2.2rem;
+    margin-right: 0.7rem;
+    vertical-align: 0.3em;
+    border-top: 1px solid rgb(2 8 135 / 0.45);
   }
   .ax__text blockquote:not(.env) > * {
     margin: 0 0 0.7em;
@@ -415,7 +455,14 @@
       --bk-pad: 1rem 1rem 1.1rem;
     }
     .ax__text blockquote:not(.env) {
-      padding: 0 0 0 1.25rem;
+      padding: 0 0 0 1.9rem;
+    }
+    .ax__text > blockquote.quote {
+      padding: 0.3rem 0 0 2.6rem;
+      font-size: 1.3rem;
+    }
+    .ax__text > blockquote.quote::before {
+      font-size: 5.2rem;
     }
   }
 }
