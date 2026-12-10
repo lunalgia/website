@@ -74,7 +74,6 @@ Fourth is the concern of how the author-function relates to a “shifter”, the
 
 But of course, this is a fairly limited conception of the author-function. Foucault also shows the complexity of the author-function by pointing to a certain kind of author, ones that can be called “initiators of discursive practices”. I’ll write more about this later…
 
----
 
 [^1]: I use the word “traditional criticism” a lot in this article, so I ought to clarify what I mean by this. I use traditional criticism to substitute for the sort of criticism that is based on the quest of hidden meanings, or author’s intentions that examines the creative nature of the work. 
 [^2]: Ethical in this sense just means that an author *ought to* use this a style-rule of sorts. I suppose I am not a very ethical author. 

@@ -8,6 +8,11 @@ const setup = () => {
   ax.dataset.ready = '1'
   const text = ax.querySelector<HTMLElement>('.ax__text')!
 
+  // ---- the end mark closes the text, so it goes above the footnotes ----
+  const end = text.querySelector(':scope > .ax__end')
+  const notes = text.querySelector(':scope > section.footnotes, :scope > section[data-footnotes]')
+  if (end && notes) notes.before(end)
+
   // ---- the initial: the first letter of the opening paragraph, as Duffner's ornamented
   // capital (two layers drawn from data-l in CSS); the letter itself stays in the text ----
   const first = text.querySelector<HTMLParagraphElement>(':scope > p')

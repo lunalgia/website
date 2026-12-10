@@ -86,20 +86,10 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
     {
       pdf && (
         <p class="ah__print">
-          <a href={pdf.white} download={`${pdfName}.pdf`}>
-            <span class="ah__sheet" aria-hidden="true" />
-            <span class="ah__pl">
-              <b>On white</b>
-              <small>PDF · A4</small>
-            </span>
-          </a>
-          <a class="is-colour" href={pdf.colour} download={`${pdfName} (colour).pdf`}>
-            <span class="ah__sheet" aria-hidden="true" />
-            <span class="ah__pl">
-              <b>In colour</b>
-              <small>PDF · A4</small>
-            </span>
-          </a>
+          <a href={pdf.white} download={`${pdfName}.pdf`} aria-label="Download as PDF, A4, on white">On white</a>
+          <span class="ah__orn" aria-hidden="true"></span>
+          <a class="is-colour" href={pdf.colour} download={`${pdfName} (colour).pdf`} aria-label="Download as PDF, A4, in colour">In colour</a>
+          <small aria-hidden="true">to print · pdf, a4</small>
         </p>
       )
     }
@@ -152,6 +142,8 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
     }
     <article class="ax__text">
       <Content />
+      {/* the end: a printers' flower; src/scripts/article.ts moves it above the footnotes */}
+      <div class="ax__end" aria-hidden="true"></div>
       <p class="ax__src">{d.author ?? SITE.author} · {date} · {canonical.host}{canonical.pathname}</p>
     </article>
     <div class="sidenote-rail" aria-hidden="true"></div>

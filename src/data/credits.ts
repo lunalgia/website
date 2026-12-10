@@ -42,6 +42,15 @@ export const credits: CreditGroup[] = [
     ],
   },
   {
+    heading: 'ornaments',
+    entries: [
+      { what: 'pgfornament', by: 'Alain Matthes, after the Vectorian ornaments', license: 'LPPL 1.3c', href: 'https://ctan.org/pkg/pgfornament', note: 'The leafy vine over each part of a piece (ornament nº 87).' },
+      { what: 'IM Fell Flowers 2', by: 'Igino Marini', license: 'SIL OFL 1.1', href: 'https://iginomarini.com/fell/', note: 'The printers’ flower at the end of each piece. The Fell Types are digitally reproduced by Igino Marini.' },
+      { what: 'Ornements ADF', by: 'Hirwen Harendel (Arkandis Digital Foundry), through the adforn package', license: 'GPL 2 with font exception', href: 'https://ctan.org/pkg/adforn', note: 'The swash between the print links (ornament nº 49).' },
+      { what: 'Dark Forestry', by: 'Henry Desroches', href: 'https://henry.codes/writing/dark-forestry/', note: 'An ornament dividing the sections, and another at the end.' },
+    ],
+  },
+  {
     heading: 'code',
     entries: [
       { what: 'Astro', license: 'MIT', href: 'https://astro.build', note: 'The site is built with it.' },

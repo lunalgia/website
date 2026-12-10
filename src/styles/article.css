@@ -86,82 +86,69 @@
     text-align: right;
     text-transform: uppercase;
   }
-  /* the printed copies: two small sheets of paper, one white and one lavender, each
-     with its name, between hairlines centred under the opener */
+  /* the printed copies, set as a line of type: the two choices in Instrument italic
+     either side of a double swash, between hairlines, with a small caption under them */
+  /* centred over the text column, not the page, so it lines up with the text below */
   .ah > .ah__print {
-    display: flex;
-    align-items: center;
+    grid-column: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) auto auto auto minmax(0, 8rem);
     justify-content: center;
-    gap: clamp(1.4rem, 3vw, 2.6rem);
+    align-items: center;
+    column-gap: clamp(1rem, 2.4vw, 1.8rem);
+    row-gap: 0.55rem;
     margin: clamp(2.5rem, 6vh, 4rem) 0 0;
+    color: var(--ultramarine);
   }
   .ah__print::before,
   .ah__print::after {
     content: '';
-    flex: 0 1 8rem;
+    grid-row: 1;
     border-top: 1px solid rgb(2 8 135 / 0.35);
   }
+  .ah__print::before {
+    grid-column: 1;
+  }
+  .ah__print::after {
+    grid-column: 5;
+  }
   .ah__print a {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    color: var(--ultramarine);
+    grid-row: 1;
+    font: italic 400 1.4rem/1.1 var(--font-display);
+    color: inherit;
     text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
+    transition: background-size 0.35s, color 0.35s;
   }
-  /* a page in miniature: A4's proportions, a turned-down corner, a few lines of text */
-  .ah__sheet {
-    --paper: #fff;
-    position: relative;
-    flex: none;
-    width: 1.9rem;
-    aspect-ratio: 1 / 1.414;
-    background:
-      linear-gradient(rgb(2 8 135 / 0.45) 0 0) 22% 26% / 45% 1.5px no-repeat,
-      repeating-linear-gradient(rgb(2 8 135 / 0.28) 0 1px, transparent 1px 4px) 50% 72% / 60% 38% no-repeat,
-      var(--paper);
-    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
-    box-shadow: 0 0 0 1px rgb(2 8 135 / 0.25) inset;
-    transition:
-      translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-      rotate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  .ah__print a:first-child {
+    grid-column: 2;
+    justify-self: end;
   }
-  .ah__sheet::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    background: linear-gradient(225deg, transparent 50%, color-mix(in oklab, var(--paper) 78%, var(--ultramarine)) 50%);
+  .ah__print a.is-colour {
+    grid-column: 4;
   }
-  .is-colour .ah__sheet {
-    --paper: var(--mist);
-    background:
-      linear-gradient(var(--ultramarine) 0 0) 22% 26% / 45% 1.5px no-repeat,
-      repeating-linear-gradient(rgb(2 8 135 / 0.5) 0 1px, transparent 1px 4px) 50% 72% / 60% 38% no-repeat,
-      linear-gradient(160deg, #b9b0dc, var(--lavender));
-  }
-  .ah__pl {
-    display: grid;
-    gap: 0.3rem;
-  }
-  .ah__pl b {
-    font: italic 400 1.35rem/1 var(--font-display);
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-    transition: background-size 0.35s;
-  }
-  .ah__pl small {
-    font: 0.56rem/1 var(--font-din);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    opacity: 0.75;
-  }
-  .ah__print a:is(:hover, :focus-visible) .ah__sheet {
-    translate: 0 -0.25rem;
-    rotate: -4deg;
-  }
-  .ah__print a:is(:hover, :focus-visible) .ah__pl b {
+  .ah__print a:is(:hover, :focus-visible) {
     background-size: 100% 1px;
+  }
+  /* between the two: a double swash, ornament nº 49 of the adforn package (Arkandis),
+     exported to public/ornaments/adforn-49.svg and used as a mask so it takes the ink */
+  .ah__orn {
+    grid-column: 3;
+    grid-row: 1;
+    display: block;
+    width: 3.6rem;
+    aspect-ratio: 83.83 / 22.28;
+    background: rgb(17 19 90 / 0.6);
+    mask: url('/ornaments/adforn-49.svg') center / contain no-repeat;
+  }
+  .ah__print small {
+    grid-column: 2 / 5;
+    grid-row: 2;
+    justify-self: center;
+    font: 0.56rem/1 var(--font-din);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.6;
   }
   /* the standfirst: Instrument, as large as a cover line, its first letter an initial */
   .ah__d {
@@ -189,6 +176,11 @@
   }
 
   /* ---------- initials: Duffner's ornament under his letter ---------- */
+  /* the opening paragraph holds its whole initial, so a short one can't leave the initial
+     hanging into the next, whose first line would then overrun (Knuth–Plass sets it full width) */
+  .ax__text > p.has-initial {
+    display: flow-root;
+  }
   .ini {
     --sz: calc(4lh - 0.3lh);
     float: left;
@@ -248,17 +240,26 @@
   .ax__text > p {
     text-align: justify;
   }
-  /* lines broken by hand (verse, ending a line with \ in Markdown): ragged, unhyphenated */
-  .ax__text > p:has(br) {
-    text-align: left;
-    hyphens: manual;
-  }
   /* paragraphs run on as in a book: no gap, the next one indented */
   .ax__text > p:has(+ p) {
     margin-bottom: 0;
   }
   .ax__text > p + p {
     text-indent: 1.5em;
+  }
+  /* lines broken by hand (verse, ending a line with \ in Markdown; the br that Knuth–Plass adds are marked .is-tex): a stanza, set in from
+     the left with space around it, in italic, ragged and unhyphenated */
+  .ax__text > p:has(br):not(.is-tex) {
+    margin: 1.1em 0 1.1em 2.6rem;
+    font-style: italic;
+    color: #23266f;
+    text-align: left;
+    text-indent: 0;
+    hyphens: manual;
+    -webkit-hyphens: manual;
+  }
+  .ax__text > p:has(br):not(.is-tex) + p {
+    text-indent: 0;
   }
   /* broken by Knuth–Plass (src/scripts/justify.ts): its hyphens only */
   .ax__text > p.is-tex {
@@ -279,6 +280,15 @@
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
   }
+  /* the end of the text: a printers' flower from IM Fell Flowers 2 (the glyph G), exported
+     to public/ornaments/fell-flowers-2-G.svg and used as a mask so it takes the ink */
+  .ax__text > .ax__end {
+    width: 5rem;
+    aspect-ratio: 78.3 / 24.9;
+    margin: 3.5rem auto 3rem;
+    background: rgb(17 19 90 / 0.6);
+    mask: url('/ornaments/fell-flowers-2-G.svg') center / contain no-repeat;
+  }
   .ax__text a {
     color: var(--ultramarine);
     text-decoration-thickness: 1px;
@@ -288,7 +298,7 @@
     font-weight: 600;
   }
 
-  /* parts: a frieze (one of Duffner's ornaments between hairlines), then the heading in
+  /* parts: a divider (a leafy vine), then the heading in
      Instrument italic, laid across its number written large and pale in Louise */
   .ax__text > h2:not(#footnote-label) {
     counter-increment: part;
@@ -315,16 +325,18 @@
     white-space: nowrap;
     pointer-events: none;
   }
+  /* the divider over each part: Vectorian ornament nº 87 from the pgfornament package
+     (public/ornaments/vectorian-87.svg, exported with dvisvgm), as a mask so it takes the ink */
   .ax__text > h2:not(#footnote-label)::after {
-    content: 'O';
+    content: '';
     position: absolute;
-    inset: 0 0 auto;
-    font: 400 2.8rem/1 'Initials Ornament';
-    font-style: normal;
-    text-align: center;
-    color: rgb(17 19 90 / 0.42);
-    background: linear-gradient(90deg, rgb(2 8 135 / 0.35) calc(50% - 2.6rem), transparent 0 calc(50% + 2.6rem), rgb(2 8 135 / 0.35) 0)
-      0 50% / 100% 1px no-repeat;
+    top: -2.6rem;
+    left: 50%;
+    width: min(21rem, 90%);
+    aspect-ratio: 197.3 / 24.9;
+    translate: -50% 0;
+    background: rgb(17 19 90 / 0.5);
+    mask: url('/ornaments/vectorian-87.svg') center / contain no-repeat;
   }
   .ax__text > h3 {
     margin: 2.6rem 0 0.9rem;
@@ -563,8 +575,9 @@
      margin the room (and the left a little less), so the text sits nearer the middle */
   :root:has(.ax > .toc) {
     --ax-l: 0.3fr;
-    --ax-side: 17.5rem;
-    --ax-r: minmax(clamp(10rem, 14vw, 13rem), 1fr);
+    /* on narrower desktops the notes give way, so the contents need not wrap word by word */
+    --ax-side: clamp(14.5rem, 16vw, 17.5rem);
+    --ax-r: minmax(clamp(13rem, 17vw, 16rem), 1fr);
   }
   .ax > .toc {
     grid-column: 4;
@@ -726,7 +739,8 @@
       grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 40rem) minmax(1.25rem, 1fr);
       column-gap: 0;
     }
-    .ah > .ah__fig {
+    .ah > .ah__fig,
+    .ah > .ah__print {
       grid-column: 2;
     }
     .ax__text,
@@ -881,6 +895,9 @@
     }
     .ah > .ah__fig {
       grid-column: 1 / -1;
+    }
+    .ah > .ah__print {
+      grid-template-columns: 0 auto auto auto 0;
     }
     .ah__print::before,
     .ah__print::after {
