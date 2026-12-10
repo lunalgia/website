@@ -13,7 +13,8 @@ She peeked out from behind her graveyard, with a mischievous smile, as if amused
 
 Her smile was still there, more bitter now, full of sadness, she asked me back “Was there hope?” I could not answer, I did not know. She picked up a fallen leaf. She seemed to try to bring it back to life, tying it on the tree. It was futile, “Its already dead,” I said to her, and she gave me a mysterious smile having answered me already. “Since when?”
 
-They had seen her smiling, “They told me you died.” And she was dead now. “Will they call me a coward?” What was I to tell her?\
+They had seen her smiling, “They told me you died.” And she was dead now. “Will they call me a coward?” What was I to tell her?
+
 It was getting cold. Wind brushed passed me, caressed my face. “Did they say I should’ve waited a little longer?”
 
 “You are brave,” I finally murmured, “You had the courage to choose.” I wanted to sleep.
@@ -44,7 +45,8 @@ You’ll be brave.\
 They will call you right,\
 And me wrong.”
 
-But I am afraid of life too, If I still cling to this hope, what if my suffering is endless? What if I die old and rotten? What if I suffer more than I would have?\
+But I am afraid of life too, If I still cling to this hope, what if my suffering is endless? What if I die old and rotten? What if I suffer more than I would have?
+
 “What if I am not right?” She did not answer. I knew she would not. She wasn’t wrong, but was life wrong either? “I am afraid, I envy you.” I don’t know what’s right. I fear it’s what I don’t do.
 
 What is beyond life?\

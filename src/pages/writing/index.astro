@@ -348,6 +348,11 @@ const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month:
   .fo__clip > :global(:last-child) {
     margin-bottom: 0;
   }
+  /* verse (lines broken by hand) as a stanza, set in */
+  .fo__clip > :global(p:has(br)) {
+    margin: 1em 0 1em 2rem;
+    font-style: italic;
+  }
   /* folded: the first lines, fading out */
   .fo__clip {
     max-height: calc(1.55em * 6);
