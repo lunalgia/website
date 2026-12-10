@@ -2,11 +2,12 @@ import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 
-/** The three kinds of writing, in order of how finished they are. */
+/** The kinds of writing, in order of how finished they are. */
 export const WRITING_KINDS = {
   essay: { label: 'Essays', blurb: 'longer pieces' },
   note: { label: 'Notes', blurb: 'academic notes' },
   journal: { label: 'Journal', blurb: 'diary entries' },
+  short: { label: 'Marginalia', blurb: 'short pieces' },
 } as const
 
 const writing = defineCollection({
@@ -14,20 +15,24 @@ const writing = defineCollection({
   schema: ({ image }) =>
     z.object({
       /** Wrap words in *asterisks* to set them in italic display type. */
-      title: z.string(),
-      description: z.string(),
+      title: z.string().optional(),
+      description: z.string().optional(),
       /** Optional two-part subtitle, shown left and right of the title card. */
       subtitle: z.tuple([z.string(), z.string()]).optional(),
       date: z.coerce.date(),
       /** a guest piece: who wrote it, shown in the byline instead of the site author */
       author: z.string().optional(),
-      kind: z.enum(['essay', 'note', 'journal']).default('essay'),
+      /** short pieces (marginalia) may go without a title and description; they are named by their date */
+      kind: z.enum(['essay', 'note', 'journal', 'short']).default('essay'),
       image: image().optional(),
       imageCaption: z.string().optional(),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
       /** built and reachable by its URL, but kept out of the lists, the home page and RSS (guest pieces linked from elsewhere) */
       unlisted: z.boolean().default(false),
+    })
+    .refine((d) => d.kind === 'short' || (d.title && d.description), {
+      message: 'title and description are required, except for short pieces (kind: short)',
     }),
 })
 

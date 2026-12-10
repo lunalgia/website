@@ -45,3 +45,8 @@ export async function getPosts({ unlisted = false } = {}): Promise<CollectionEnt
   const posts = await getCollection('writing', ({ data }) => (import.meta.env.DEV || !data.draft) && (unlisted || !data.unlisted))
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 }
+
+/** a piece's title; an untitled short piece is named by its date ("10 December 2026") */
+export function titleOf(p: CollectionEntry<'writing'>): string {
+  return p.data.title ?? formatDate(p.data.date)
+}

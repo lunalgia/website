@@ -4,8 +4,11 @@
  * (after Neue Grafik-style magazine contents). Each kind is a part, turned
  * down the left edge; each piece gets a "page", counted at 250 words a page
  * from the first piece of the first part, and the page number is the picture.
+ * Marginalia (kind: short) are read in place: each opens on its first lines
+ * and unfolds to the whole text; the date links to the piece's own page.
  * Posts are Markdown/MDX files in src/content/writing.
  */
+import { render } from 'astro:content'
 import Base from '@/layouts/Base.astro'
 import { emphasize, getPosts, wordCount } from '@/lib/utils'
 import { WRITING_KINDS } from '@/content.config'
@@ -14,11 +17,12 @@ const WORDS_PER_PAGE = 250
 const posts = await getPosts()
 const newest = posts[0]?.id
 const kinds = Object.keys(WRITING_KINDS) as (keyof typeof WRITING_KINDS)[]
-const roman = ['I', 'II', 'III', 'IV', 'V']
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const blurb: Record<string, string> = {
   essay: 'Finished pieces, argued to the end.',
   note: 'Thinking out loud, mostly about what I am reading.',
   journal: 'A diary of sorts.',
+  short: 'Short pieces, read in passing.',
 }
 
 // pages run on through the book: part by part, oldest piece first
@@ -37,6 +41,13 @@ const parts = kinds.map((kind, i) => ({
       return { p, page: at, mins: Math.max(1, Math.round(words / 230)), isNew: p.id === newest }
     }),
 }))
+// marginalia read newest first, each one whole
+const shorts = await Promise.all(
+  (parts.find((part) => part.kind === 'short')?.items ?? [])
+    .slice()
+    .reverse()
+    .map(async (it) => ({ ...it, Content: (await render(it.p)).Content })),
+)
 const pages = page - 1
 const front = [
   { title: 'About the author', href: '/about', page: 'v' },
@@ -46,7 +57,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 ---
 
-<Base title="Writings" description="Essays, notes and a journal.">
+<Base title="Writings" description="Essays, notes, a journal and marginalia.">
   <div class="fo">
     <header class="fo__h">
       <h1>Contents</h1>
@@ -62,12 +73,39 @@ const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month:
 
     {
       parts.map((part) => (
-        <section class:list={['fo__part', { 'is-empty': !part.items.length }]} aria-label={part.label}>
+        <section class:list={['fo__part', { 'is-empty': !part.items.length }]} id={part.kind} aria-label={part.label}>
           <h2>
             <span class="k">part {part.roman}</span>
             <span>{part.label}</span>
           </h2>
-          {part.items.length ? (
+          {part.kind === 'short' && part.items.length ? (
+            <ol role="list" class="fo__short">
+              {shorts.map(({ p, page, isNew, Content }) => (
+                <li id={`m-${p.id}`}>
+                  <p class="fo__sm">
+                    <a class="k" href={`/writing/${p.id}`}>
+                      <span class="fo__sp">p. {page}</span>
+                      <time datetime={p.data.date.toISOString().slice(0, 10)}>{date(p.data.date)}</time>
+                    </a>
+                    {isNew && <span class="fo__new fo__new--s">new!</span>}
+                  </p>
+                  <div class="fo__sb">
+                    {p.data.title && (
+                      <h3>
+                        <a href={`/writing/${p.id}`} set:html={emphasize(p.data.title)} />
+                      </h3>
+                    )}
+                    <div class="fo__clip" id={`mt-${p.id}`}>
+                      <Content />
+                    </div>
+                    <button class="fo__more k" type="button" aria-expanded="false" aria-controls={`mt-${p.id}`} hidden>
+                      Read on
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : part.items.length ? (
             <ol role="list" class="fo__grid">
               {part.items.map(({ p, page, mins, isNew }) => (
                 <li>
@@ -93,6 +131,32 @@ const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month:
     }
   </div>
 </Base>
+
+<script>
+  // marginalia open folded to their first lines; the button unfolds one in place.
+  // Pieces short enough to fit are left as they are, without a button.
+  document.addEventListener('astro:page-load', () => {
+    for (const clip of document.querySelectorAll<HTMLElement>('.fo__clip')) {
+      const btn = clip.nextElementSibling as HTMLButtonElement
+      if (clip.scrollHeight <= clip.clientHeight + 4) {
+        clip.classList.add('is-whole')
+        continue
+      }
+      btn.hidden = false
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true'
+        // animate between the folded height and the full one
+        const from = clip.getBoundingClientRect().height
+        clip.classList.toggle('is-open', open)
+        const to = open ? clip.scrollHeight : clip.getBoundingClientRect().height
+        clip.animate({ height: [`${from}px`, `${to}px`] }, { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+        btn.setAttribute('aria-expanded', String(open))
+        btn.textContent = open ? 'Fold' : 'Read on'
+        if (!open) clip.closest('li')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      })
+    }
+  })
+</script>
 
 <style>
   .k {
@@ -232,6 +296,114 @@ const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month:
     font: italic 1.05rem/1.4 var(--font-body);
     color: var(--ink);
   }
+  /* marginalia: one column, date in the margin, the text read in place */
+  .fo__short li {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 38rem);
+    gap: 0 2.4rem;
+    padding: 1.6rem 1.4rem 1.8rem;
+  }
+  .fo__short li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .fo__sm {
+    position: relative;
+    margin: 0;
+  }
+  .fo__sm a {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--ultramarine);
+  }
+  .fo__sp {
+    font: 400 2.6rem/0.9 var(--font-display);
+    letter-spacing: -0.02em;
+    text-transform: none;
+    transition: translate 0.5s var(--ease-out);
+  }
+  .fo__sm a:hover .fo__sp {
+    translate: 0.3rem 0;
+    font-style: italic;
+  }
+  .fo__new--s {
+    top: 0.2rem;
+    right: 0;
+    font-size: 1.9rem;
+  }
+  .fo__sb {
+    font: 1.15rem/1.55 var(--font-body);
+    color: var(--ink);
+    hyphens: auto;
+  }
+  .fo__sb h3 {
+    margin: 0 0 0.5rem;
+    font: 400 1.7rem/1.1 var(--font-display);
+    color: var(--ultramarine);
+    text-wrap: balance;
+  }
+  .fo__clip > :global(*) {
+    margin: 0 0 0.8em;
+  }
+  .fo__clip > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  /* folded: the first lines, fading out */
+  .fo__clip {
+    max-height: calc(1.55em * 6);
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+  .fo__clip.is-open,
+  .fo__clip.is-whole {
+    max-height: none;
+    mask-image: none;
+  }
+  .fo__more {
+    margin-top: 0.7rem;
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    color: var(--ultramarine);
+    cursor: pointer;
+  }
+  .fo__more:hover {
+    font-style: italic;
+  }
+  .fo__more[hidden] {
+    display: none;
+  }
+  .fo__sb :global(p a) {
+    color: var(--ultramarine);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .fo__sb :global(blockquote) {
+    padding-left: 1rem;
+    border-left: 1px solid var(--ultramarine);
+    font-style: italic;
+  }
+  .fo__sb :global(ul),
+  .fo__sb :global(ol) {
+    padding-left: 1.2em;
+    list-style: revert;
+  }
+  .fo__sb :global(code) {
+    font-size: 0.9em;
+  }
+  .fo__sb :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  /* footnotes stay on the piece's own page */
+  .fo__sb :global(.footnotes),
+  .fo__sb :global(section[data-footnotes]) {
+    font-size: 0.9rem;
+    opacity: 0.75;
+  }
+
   .fo__none {
     margin: 0;
     padding: 1.4rem;
@@ -275,6 +447,29 @@ const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month:
     }
     .fo__grid {
       grid-template-columns: 1fr;
+    }
+    .fo__short li {
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+      padding: 1.2rem 0 1.4rem 1rem;
+    }
+    .fo__sm a {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: baseline;
+      gap: 0.8rem;
+    }
+    .fo__sp {
+      font-size: 1.8rem;
+    }
+    .fo__sm {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+    }
+    .fo__new.fo__new--s {
+      position: static;
+      font-size: 1.6rem;
     }
     .fo__grid li {
       border-right: 0;
