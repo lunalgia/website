@@ -1085,7 +1085,8 @@
   .ini {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-  }  .ah__top {
+  }
+  .ah__top {
     display: block;
   }
   .ah__meta {
