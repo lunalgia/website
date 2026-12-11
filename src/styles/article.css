@@ -955,6 +955,72 @@
   html[data-print='colour'] main {
     page: colour;
   }
+  /* nothing see-through on paper: some PDF viewers draw translucent ink, and the soft mask a
+     masked ornament becomes, as a box around it. So each pale colour is mixed solid with the
+     paper it prints on, and the ornaments are SVGs tinted to match (public/ornaments/*-print-*.svg) */
+  html {
+    --paper: #fff;
+    --hair: color-mix(in srgb, #020887 35%, var(--paper));
+    --orn-print: url('/ornaments/adforn-49-print-white.svg');
+    --end-print: url('/ornaments/vectorian-87-print-white.svg');
+  }
+  html[data-print='colour'] {
+    --paper: #a297cb;
+    --orn-print: url('/ornaments/adforn-49-print-colour.svg');
+    --end-print: url('/ornaments/vectorian-87-print-colour.svg');
+  }
+  .ax__text > h2:not(#footnote-label) {
+    background: linear-gradient(
+        90deg,
+        var(--hair) calc(50% - var(--orn-w) / 2 - 1.1rem),
+        transparent 0 calc(50% + var(--orn-w) / 2 + 1.1rem),
+        var(--hair) 0
+      )
+      0 1.4rem / 100% 1px no-repeat;
+  }
+  .ax__text > h2:not(#footnote-label)::after {
+    mask: none;
+    background: var(--orn-print) center / contain no-repeat;
+  }
+  .ax__text > .ax__end {
+    mask: none;
+    background: var(--end-print) center / contain no-repeat;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .ax__text > blockquote:not(.env)::before {
+    color: color-mix(in srgb, #020887 30%, var(--paper));
+  }
+  .ini::before {
+    color: color-mix(in srgb, #11135a 42%, var(--paper));
+  }
+  .ax__text > section.footnotes,
+  .ax__src {
+    border-top-color: var(--hair) !important;
+  }
+  .ax__text section.footnotes .quote {
+    border-left-color: color-mix(in srgb, #020887 30%, var(--paper));
+  }
+  /* the boxes, quotes and code of src/styles/blocks.css */
+  .ax__text {
+    --bk-wash: color-mix(in srgb, #020887 6%, var(--paper));
+    --bk-wash-2: color-mix(in srgb, #020887 11%, var(--paper));
+    --bk-hair: color-mix(in srgb, #020887 30%, var(--paper));
+    --bk-hair-soft: color-mix(in srgb, #020887 14%, var(--paper));
+  }
+  /* a redacted name prints as a plain bar of ink, the letters left out altogether */
+  .rd,
+  .redacted {
+    font: inherit;
+    color: transparent;
+    background: #020887;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rd > *,
+  .redacted > * {
+    visibility: hidden;
+  }
   /* Firefox paints a page's background only inside its margins, which leaves white
      bands top and bottom; there the colour pages drop their margins and the text
      keeps its distance with padding that repeats on every page instead */

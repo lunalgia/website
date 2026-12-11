@@ -152,8 +152,8 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
       <Content />
       {/* the end: a leafy vine; src/scripts/article.ts moves it above the footnotes */}
       <div class="ax__end" aria-hidden="true"></div>
-      {/* print only, so the name is blacked out for good: no reveal, which can't measure a hidden line */}
-      <p class="ax__src">{redact ? <span class="redacted">{byline}</span> : byline} · {date} · {canonical.host}{canonical.pathname}</p>
+      {/* print only, where a redacted name is a plain bar (@media print); no reveal, which can't measure a hidden line */}
+      <p class="ax__src">{redact ? <span class="redacted"><span>{byline}</span></span> : byline} · {date} · {canonical.host}{canonical.pathname}</p>
     </article>
     <div class="sidenote-rail" aria-hidden="true"></div>
   </div>
