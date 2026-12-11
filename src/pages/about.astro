@@ -5,6 +5,7 @@
  * src/data/credits.ts. The CV is a link in the header and
  * in the text (which gets the usual PDF preview card on hover).
  */
+import '@/styles/initials.css'
 import Base from '@/layouts/Base.astro'
 import Flip from '@/components/Flip.astro'
 import { frontmatter as about, Content as About } from '@/data/about.md'
@@ -81,10 +82,18 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
 </Base>
 
 <script>
+  import { setInitial } from '@/scripts/initials'
+
+  // the opening's initial, as on writing pages
+  document.addEventListener('astro:page-load', () => setInitial(document.querySelector<HTMLElement>('.ab__text > p')))
+
   // A .redacted span with data-reveal animates to its reveal text on hover, focus or tap,
   // and back on leave. Both texts must have the same letters: each redacted glyph swaps for
   // its letter left to right, then added spaces widen and case changes flip. Runs on every
   // astro:page-load because of client-side navigation.
+  // The ink is text in Redacted Script, so nothing is built until that font has loaded:
+  // in a fallback face it would print the words themselves, squeezed to the ink's widths.
+  // If it never loads, the words stay behind a plain bar that hovering or tapping lifts.
   const esc = (c: string) => (c === ' ' ? '\u00a0' : c.replace(/[&<>"]/g, (x) => `&#${x.charCodeAt(0)};`))
   const build = (from: string, to: string) => {
     let html = ''
@@ -102,8 +111,29 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
     }
     return i === from.length ? { html, n: k } : null
   }
+  const REDACTED = '1em "Redacted Script"'
   document.addEventListener('astro:page-load', () => {
-    for (const el of document.querySelectorAll<HTMLElement>('.ab__text .redacted[data-reveal]')) {
+    const els = [...document.querySelectorAll<HTMLElement>('.ab__text .redacted[data-reveal]')]
+    if (!els.length) return
+    if (document.fonts.check(REDACTED)) return animate(els)
+    for (const el of els) el.classList.add('is-loading')
+    document.fonts
+      .load(REDACTED)
+      .then((faces) => (faces.length ? null : Promise.reject()))
+      .then(
+        () => animate(els),
+        () => {
+          for (const el of els) {
+            el.textContent = el.dataset.reveal!
+            el.classList.replace('is-loading', 'is-bar')
+            el.tabIndex = 0
+            el.addEventListener('click', () => el.classList.toggle('is-open'))
+          }
+        },
+      )
+  })
+  const animate = (els: HTMLElement[]) => {
+    for (const el of els) {
       const from = el.textContent ?? ''
       const to = el.dataset.reveal!
       const built = build(from, to)
@@ -156,7 +186,7 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
         open(!rd.classList.contains('is-open'))
       })
     }
-  })
+  }
 </script>
 
 <style>
@@ -214,7 +244,11 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
     text-wrap: pretty;
     break-inside: avoid-column;
   }
-  .ab__text :global(p:first-child::first-letter) {
+  /* the opening's initial: Duffner's, as a lettrine (src/styles/initials.css); without JS a plain drop cap */
+  .ab__text :global(p.has-initial) {
+    display: flow-root;
+  }
+  .ab__text :global(p:first-child:not(.has-initial)::first-letter) {
     float: left;
     padding: 0.04em 0.08em 0 0;
     font: 4.6em/0.82 var(--font-display);
@@ -229,6 +263,25 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
   .ab__text :global(.redacted) {
     font: 1.5em/1 'Redacted Script', var(--font-body);
     white-space: nowrap;
+  }
+  /* waiting for the font: nothing shows, rather than the words in a fallback face */
+  .ab__text :global(.redacted.is-loading) {
+    color: transparent;
+  }
+  /* the font never came: a plain bar over the words, lifted on hover, focus or tap */
+  .ab__text :global(.redacted.is-bar) {
+    font: inherit;
+    color: transparent;
+    background: var(--ink);
+    border-radius: 1px;
+    cursor: pointer;
+    transition:
+      color 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+  .ab__text :global(.redacted.is-bar:is(:hover, :focus-visible, .is-open)) {
+    color: inherit;
+    background: transparent;
   }
   /* reveal animation: per-letter swap left to right, then spaces widen and case changes flip */
   .ab__text :global(.rd) {

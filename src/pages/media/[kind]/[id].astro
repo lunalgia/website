@@ -32,6 +32,8 @@ const links = linksOf(entry)
 <Base title={d.title} description={`${d.title}, ${d.by}: a review.`} preview={cover}>
   <script>
     import '@/scripts/sidenotes'
+    import { setInitial } from '@/scripts/initials'
+    document.addEventListener('astro:page-load', () => setInitial(document.querySelector<HTMLElement>('.rv__body > p')))
   </script>
   <div class:list={['rv', `rv--${k.shelf}`]} style={`--c:${color};--f:${inkFor(color)}`}>
     <aside class="rv__side">

@@ -1,0 +1,59 @@
+/*
+ * Initials, as a lettrine: Duffner's ornamented capital dropped into the opening paragraph,
+ * and the rest of its first line in small capitals as a lead-in. src/scripts/initials.ts
+ * sets the .ini span and .has-initial; without JS each page keeps a plain drop cap.
+ * Used by writing pages (article.css), reviews (prose.css) and /about.
+ */
+@layer theme, base, components, utilities;
+
+/* Georg Duffner's EB Garamond Initials (OFL, see src/assets/fonts/EBGaramond-Initials-OFL.txt),
+   built from github.com/georgd/EB-Garamond-Initials and cut to A–Z: the ornament (F1) and
+   the letter (F2) as two fonts, so each can take its own colour. Each glyph is an exact em
+   square on the baseline, so the font size is the block's size. */
+@font-face {
+  font-family: 'Initials Ornament';
+  src: url('../assets/fonts/EBGaramond-InitialsF1.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Initials Letter';
+  src: url('../assets/fonts/EBGaramond-InitialsF2.woff2') format('woff2');
+  font-display: block;
+}
+
+@layer components {
+  .ini {
+    --sz: calc(4lh - 0.3lh);
+    float: left;
+    display: grid;
+    width: var(--sz);
+    height: var(--sz);
+    margin: 0.3lh 0.8rem 0 0;
+    text-indent: 0;
+  }
+  /* lh in the layers' size is the paragraph's line, through .ini */
+  .ini::before,
+  .ini::after {
+    content: attr(data-l);
+    grid-area: 1 / 1;
+    font-size: var(--sz);
+    line-height: 1;
+    font-variant: normal;
+    letter-spacing: 0;
+  }
+  .ini::before {
+    font-family: 'Initials Ornament';
+    color: rgb(17 19 90 / 0.42);
+  }
+  .ini::after {
+    font-family: 'Initials Letter';
+    color: var(--ultramarine);
+  }
+
+  /* the rest of the first line in small capitals, as a lead-in. It keeps the text's
+     colour, so a link in it still shows */
+  .has-initial::first-line {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+  }
+}

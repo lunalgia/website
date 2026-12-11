@@ -2,6 +2,8 @@
  * Writing pages: the contents follow you (current part, progress, minutes left),
  * and long code blocks start folded.
  */
+import { setInitial } from './initials'
+
 const setup = () => {
   const ax = document.querySelector<HTMLElement>('.ax')
   if (!ax || ax.dataset.ready) return
@@ -13,32 +15,8 @@ const setup = () => {
   const notes = text.querySelector(':scope > section.footnotes, :scope > section[data-footnotes]')
   if (end && notes) notes.before(end)
 
-  // ---- the initial: the first letter of the opening paragraph, as Duffner's ornamented
-  // capital (two layers drawn from data-l in CSS); the letter itself stays in the text ----
-  const first = text.querySelector<HTMLParagraphElement>(':scope > p')
-  if (first && !first.classList.contains('has-initial')) {
-    const walker = document.createTreeWalker(first, NodeFilter.SHOW_TEXT)
-    let node: Text | null
-    while ((node = walker.nextNode() as Text | null) && !node.data.trim());
-    // an opening quote mark stays with the text; the initial takes the letter after it.
-    // The font has A–Z only, so other letters keep the plain first-letter style
-    const m = node?.data.match(/^(\s*[“‘"'(]?)(\p{L})/u)
-    const L = m?.[2].normalize('NFD')[0].toUpperCase()
-    if (node && m && L && /[A-Z]/.test(L)) {
-      const rest = node.splitText(m[1].length)
-      rest.data = rest.data.slice(1)
-      const cap = document.createElement('span')
-      cap.className = 'ini'
-      cap.dataset.l = L
-      cap.setAttribute('aria-hidden', 'true')
-      const letter = document.createElement('span')
-      letter.className = 'visually-hidden'
-      letter.textContent = m[2]
-      rest.before(cap, letter)
-      if (!node.data) node.remove()
-      first.classList.add('has-initial')
-    }
-  }
+  // ---- the initial: Duffner's ornamented capital, as a lettrine (src/scripts/initials.ts) ----
+  setInitial(text.querySelector<HTMLParagraphElement>(':scope > p'))
 
   // ---- where you are: the contents mark the part you are in, how far you have read
   // and the time left; on narrow screens the bar names the part and opens the list ----

@@ -5,21 +5,8 @@
 @layer theme, base, components, utilities;
 @import './math.css';
 @import './blocks.css';
+@import './initials.css';
 
-/* Georg Duffner's EB Garamond Initials (OFL, see src/assets/fonts/EBGaramond-Initials-OFL.txt),
-   built from github.com/georgd/EB-Garamond-Initials and cut to A–Z: the ornament (F1) and
-   the letter (F2) as two fonts, so each can take its own colour. Each glyph is an exact em
-   square on the baseline, so the font size is the block's size. */
-@font-face {
-  font-family: 'Initials Ornament';
-  src: url('../assets/fonts/EBGaramond-InitialsF1.woff2') format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'Initials Letter';
-  src: url('../assets/fonts/EBGaramond-InitialsF2.woff2') format('woff2');
-  font-display: block;
-}
 /* parts are numbered in words, written large in Louise behind their headings */
 @counter-style part-words {
   system: fixed;
@@ -175,40 +162,12 @@
     color: #11135a;
   }
 
-  /* ---------- initials: Duffner's ornament under his letter ---------- */
+  /* ---------- initials: Duffner's ornament under his letter (src/styles/initials.css) ---------- */
   /* the opening paragraph holds its whole initial, so a short one can't leave the initial
      hanging into the next, whose first line would then overrun (Knuth–Plass sets it full width) */
   .ax__text > p.has-initial {
     display: flow-root;
   }
-  .ini {
-    --sz: calc(4lh - 0.3lh);
-    float: left;
-    display: grid;
-    width: var(--sz);
-    height: var(--sz);
-    margin: 0.3lh 0.8rem 0 0;
-    text-indent: 0;
-  }
-  /* lh in the layers' size is the paragraph's line, through .ini */
-  .ini::before,
-  .ini::after {
-    content: attr(data-l);
-    grid-area: 1 / 1;
-    font-size: var(--sz);
-    line-height: 1;
-    font-variant: normal;
-    letter-spacing: 0;
-  }
-  .ini::before {
-    font-family: 'Initials Ornament';
-    color: rgb(17 19 90 / 0.42);
-  }
-  .ini::after {
-    font-family: 'Initials Letter';
-    color: var(--ultramarine);
-  }
-
   /* ---------- the page: notes | text, right of centre, as on a book page ----------
      the notes take the wide left margin; the right one is left open */
   .ax {
@@ -273,9 +232,8 @@
     font: 400 4.6em/0.78 var(--font-display);
     color: var(--ultramarine);
   }
-  /* the rest of the first line in small capitals, as a lead-in; so too the first line
-     after each part's heading. It keeps the text's colour, so a link in it still shows */
-  .ax__text > p.has-initial::first-line,
+  /* the first line after each part's heading in small capitals too, like the opening's
+     (src/styles/initials.css) */
   .ax__text > h2:not(#footnote-label) + p::first-line {
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;

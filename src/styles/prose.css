@@ -2,6 +2,7 @@
 /* repeat the global layer order: whichever stylesheet loads first defines it */
 @layer theme, base, components, utilities;
 @import './math.css';
+@import './initials.css';
 
 @layer components {
   .prose {
@@ -59,7 +60,12 @@
     }
   }
 
-  .prose > p:first-of-type::first-letter {
+  /* the opening's initial: Duffner's, as a lettrine, set by src/scripts/initials.ts
+     (src/styles/initials.css); without JS a plain drop cap */
+  .prose > p.has-initial {
+    display: flow-root;
+  }
+  .prose > p:first-of-type:not(.has-initial)::first-letter {
     font-family: var(--font-display);
     float: left;
     font-size: 4.6em;
