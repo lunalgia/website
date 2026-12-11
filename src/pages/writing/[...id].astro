@@ -4,6 +4,7 @@
  * Boxes, quotes and code are written in Markdown (see src/lib/remark-boxes.mjs).
  */
 import '@/styles/article.css'
+import '@/styles/redacted.css'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { render } from 'astro:content'
@@ -59,6 +60,9 @@ const no = (await getPosts()).slice().reverse().findIndex((p) => p.id === post.i
 // a one-word description ("Notes") is a label, not a standfirst
 const deck = (t?: string) => (t && t.trim().split(/\s+/).length > 2 ? t.trim() : undefined)
 const dek = deck(d.description)
+// who wrote it; a piece may black the name out (redactAuthor), and then names its author in the opener too
+const byline = d.author ?? SITE.author
+const redact = d.redactAuthor
 const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 7h32M27 1l6 6-6 6"/></svg>'
 ---
 
@@ -67,13 +71,17 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
     import '@/scripts/sidenotes'
     import '@/scripts/article'
     import '@/scripts/justify'
+    import '@/scripts/redacted'
   </script>
 
   <header class={`ah${dek ? '' : ' ah--plain'}${short ? ' ah--short' : ''}`} id="top">
     <div class="ah__top">
       <h1 class="ah__t" set:html={emphasize(title)} />
       <p class="ah__meta">
-        <span>{no && `Nº ${String(no).padStart(2, '0')} · `}{kind}{d.author && ` · by ${d.author}`}</span>
+        <span>
+          {no && `Nº ${String(no).padStart(2, '0')} · `}{kind}{d.author && !redact && ` · by ${d.author}`}
+          {redact && <> · by <span class="redacted" data-reveal={byline}>{byline}</span></>}
+        </span>
         <span>{date}</span>
         <span>{d.tags.join(', ')}{!short && `${d.tags.length > 0 ? ' · ' : ''}${minutes} min`}</span>
       </p>
@@ -144,7 +152,8 @@ const R = '<svg viewBox="0 0 34 14" width="34" height="14" fill="none" stroke="c
       <Content />
       {/* the end: a leafy vine; src/scripts/article.ts moves it above the footnotes */}
       <div class="ax__end" aria-hidden="true"></div>
-      <p class="ax__src">{d.author ?? SITE.author} · {date} · {canonical.host}{canonical.pathname}</p>
+      {/* print only, so the name is blacked out for good: no reveal, which can't measure a hidden line */}
+      <p class="ax__src">{redact ? <span class="redacted">{byline}</span> : byline} · {date} · {canonical.host}{canonical.pathname}</p>
     </article>
     <div class="sidenote-rail" aria-hidden="true"></div>
   </div>

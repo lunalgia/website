@@ -22,6 +22,9 @@ const writing = defineCollection({
       date: z.coerce.date(),
       /** a guest piece: who wrote it, shown in the byline instead of the site author */
       author: z.string().optional(),
+      /** the byline's name blacked out in Redacted Script, revealed on hover (src/scripts/redacted.ts):
+          for a piece on the death of the author */
+      redactAuthor: z.boolean().default(false),
       /** short pieces (marginalia) may go without a title and description; they are named by their date */
       kind: z.enum(['essay', 'note', 'journal', 'short']).default('essay'),
       image: image().optional(),

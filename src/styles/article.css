@@ -285,7 +285,8 @@
   }
   /* the divider over each part: hairlines from the edges of the column, and between them the
      double swash of the print links, adforn's nº 49 (public/ornaments/adforn-49.svg), as a mask
-     so it takes the ink. The hairlines are the heading's own background, with a gap for the swash */
+     so it takes the ink. The hairlines are the heading's own background, with a gap for the swash.
+     Printed too (@media print, below) */
   .ax__text > h2:not(#footnote-label) {
     --orn-w: 3.4rem;
     background: linear-gradient(
@@ -1055,14 +1056,16 @@
     orphans: 3;
     widows: 3;
   }
+  /* the divider as on screen, a little smaller; the part's number written large is left out */
   .ax__text > h2:not(#footnote-label) {
-    margin: 10mm 0 5mm;
-    padding-top: 3mm;
+    --orn-w: 2.6rem;
+    margin: 8mm 0 5mm;
+    padding-top: 12mm;
     font-size: 21pt;
-    background: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .ax__text > h2:not(#footnote-label)::before,
-  .ax__text > h2:not(#footnote-label)::after {
+  .ax__text > h2:not(#footnote-label)::before {
     content: none;
   }
   .ax__text > h2,

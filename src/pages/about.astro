@@ -6,6 +6,7 @@
  * in the text (which gets the usual PDF preview card on hover).
  */
 import '@/styles/initials.css'
+import '@/styles/redacted.css'
 import Base from '@/layouts/Base.astro'
 import Flip from '@/components/Flip.astro'
 import { frontmatter as about, Content as About } from '@/data/about.md'
@@ -83,110 +84,10 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
 
 <script>
   import { setInitial } from '@/scripts/initials'
+  import '@/scripts/redacted'
 
   // the opening's initial, as on writing pages
   document.addEventListener('astro:page-load', () => setInitial(document.querySelector<HTMLElement>('.ab__text > p')))
-
-  // A .redacted span with data-reveal animates to its reveal text on hover, focus or tap,
-  // and back on leave. Both texts must have the same letters: each redacted glyph swaps for
-  // its letter left to right, then added spaces widen and case changes flip. Runs on every
-  // astro:page-load because of client-side navigation.
-  // The ink is text in Redacted Script, so nothing is built until that font has loaded:
-  // in a fallback face it would print the words themselves, squeezed to the ink's widths.
-  // If it never loads, the words stay behind a plain bar that hovering or tapping lifts.
-  const esc = (c: string) => (c === ' ' ? '\u00a0' : c.replace(/[&<>"]/g, (x) => `&#${x.charCodeAt(0)};`))
-  const build = (from: string, to: string) => {
-    let html = ''
-    let i = 0
-    let k = 0
-    for (const c of to) {
-      const f = from[i]
-      if (f !== undefined && f.toLowerCase() === c.toLowerCase()) {
-        const swap = f !== c
-        html += `<span class="rd__l${swap ? ' rd__l--swap' : ''}" style="--i:${k}"><span class="rd__ink" aria-hidden="true">${esc(f)}</span><span class="rd__a">${esc(f)}</span>${swap ? `<span class="rd__b">${esc(c)}</span>` : ''}</span>`
-        i++
-        k++
-      } else if (c === ' ') html += '<span class="rd__gap"></span>'
-      else return null
-    }
-    return i === from.length ? { html, n: k } : null
-  }
-  const REDACTED = '1em "Redacted Script"'
-  document.addEventListener('astro:page-load', () => {
-    const els = [...document.querySelectorAll<HTMLElement>('.ab__text .redacted[data-reveal]')]
-    if (!els.length) return
-    if (document.fonts.check(REDACTED)) return animate(els)
-    for (const el of els) el.classList.add('is-loading')
-    document.fonts
-      .load(REDACTED)
-      .then((faces) => (faces.length ? null : Promise.reject()))
-      .then(
-        () => animate(els),
-        () => {
-          for (const el of els) {
-            el.textContent = el.dataset.reveal!
-            el.classList.replace('is-loading', 'is-bar')
-            el.tabIndex = 0
-            el.addEventListener('click', () => el.classList.toggle('is-open'))
-          }
-        },
-      )
-  })
-  const animate = (els: HTMLElement[]) => {
-    for (const el of els) {
-      const from = el.textContent ?? ''
-      const to = el.dataset.reveal!
-      const built = build(from, to)
-      // only a reveal made of the same letters (new spaces, other cases) can be animated
-      if (!built) continue
-      const rd = document.createElement('span')
-      rd.className = 'rd'
-      rd.tabIndex = 0
-      rd.setAttribute('role', 'button')
-      rd.setAttribute('aria-label', 'redacted; reveal it')
-      rd.style.setProperty('--n', String(built.n))
-      rd.innerHTML = built.html
-      el.replaceWith(rd)
-      // scale each redacted glyph to its letter's width so the layout doesn't shift;
-      // letters that change case animate between the two widths
-      document.fonts.ready.then(() => {
-        for (const l of rd.querySelectorAll<HTMLElement>('.rd__l')) {
-          const ink = l.querySelector<HTMLElement>('.rd__ink')!
-          const a = l.querySelector<HTMLElement>('.rd__a')!
-          const b = l.querySelector<HTMLElement>('.rd__b')
-          l.style.setProperty('--fit', String(a.offsetWidth / Math.max(1, ink.offsetWidth)))
-          if (b) {
-            l.style.setProperty('--wa', `${a.offsetWidth}px`)
-            l.style.setProperty('--wb', `${b.offsetWidth}px`)
-          }
-        }
-      })
-      const sweep = (built.n - 1) * 32 + 380
-      let t = 0
-      const open = (on: boolean) => {
-        clearTimeout(t)
-        if (on) {
-          rd.classList.add('is-open')
-          rd.setAttribute('aria-label', to)
-          t = window.setTimeout(() => rd.classList.add('is-turned'), rd.classList.contains('is-turned') ? 0 : sweep)
-        } else {
-          const turned = rd.classList.contains('is-turned')
-          rd.classList.remove('is-turned')
-          rd.setAttribute('aria-label', 'redacted; reveal it')
-          t = window.setTimeout(() => rd.classList.remove('is-open'), turned ? 420 : 0)
-        }
-      }
-      // mouse: reveal on hover; touch: toggle on tap
-      rd.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && open(true))
-      rd.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && open(false))
-      rd.addEventListener('focus', () => open(true))
-      rd.addEventListener('blur', () => open(false))
-      rd.addEventListener('click', (e) => {
-        if ((e as PointerEvent).pointerType === 'mouse') return
-        open(!rd.classList.contains('is-open'))
-      })
-    }
-  }
 </script>
 
 <style>
@@ -253,128 +154,6 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
     padding: 0.04em 0.08em 0 0;
     font: 4.6em/0.82 var(--font-display);
     color: var(--ultramarine);
-  }
-  /* redacted text font */
-  @font-face {
-    font-family: 'Redacted Script';
-    src: url('/fonts/RedactedScript-Light.ttf') format('truetype');
-    font-display: block;
-  }
-  .ab__text :global(.redacted) {
-    font: 1.5em/1 'Redacted Script', var(--font-body);
-    white-space: nowrap;
-  }
-  /* waiting for the font: nothing shows, rather than the words in a fallback face */
-  .ab__text :global(.redacted.is-loading) {
-    color: transparent;
-  }
-  /* the font never came: a plain bar over the words, lifted on hover, focus or tap */
-  .ab__text :global(.redacted.is-bar) {
-    font: inherit;
-    color: transparent;
-    background: var(--ink);
-    border-radius: 1px;
-    cursor: pointer;
-    transition:
-      color 0.3s var(--ease-out),
-      background-color 0.3s var(--ease-out);
-  }
-  .ab__text :global(.redacted.is-bar:is(:hover, :focus-visible, .is-open)) {
-    color: inherit;
-    background: transparent;
-  }
-  /* reveal animation: per-letter swap left to right, then spaces widen and case changes flip */
-  .ab__text :global(.rd) {
-    white-space: nowrap;
-    perspective: 600px;
-    cursor: pointer;
-    outline-offset: 3px;
-  }
-  .ab__text :global(.rd__l) {
-    position: relative;
-    display: inline-block;
-  }
-  .ab__text :global(.rd__ink) {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    translate: 0 -50%;
-    transform-origin: left center;
-    scale: var(--fit, 1) 1;
-    font: 1.5em/1 'Redacted Script', var(--font-body);
-    pointer-events: none;
-  }
-  .ab__text :global(.rd__a),
-  .ab__text :global(.rd__b) {
-    display: inline-block;
-    backface-visibility: hidden;
-    transform-origin: 50% 50% -0.35em;
-  }
-  .ab__text :global(.rd__a) {
-    opacity: 0;
-    translate: 0 0.3em;
-  }
-  /* stagger: left to right on open, right to left on close */
-  .ab__text :global(.rd__ink),
-  .ab__text :global(.rd__a) {
-    transition:
-      opacity 0.3s var(--ease-out),
-      translate 0.38s var(--ease-out),
-      transform 0.4s var(--ease-out);
-    transition-delay: calc((var(--n) - 1 - var(--i)) * 22ms);
-  }
-  .ab__text :global(.rd.is-open .rd__ink) {
-    opacity: 0;
-    translate: 0 calc(-50% - 0.3em);
-    transition-delay: calc(var(--i) * 32ms);
-  }
-  .ab__text :global(.rd.is-open .rd__a) {
-    opacity: 1;
-    translate: 0 0;
-    transition-delay: calc(var(--i) * 32ms);
-  }
-  /* case-changing letter: both forms stacked, width animates between them */
-  .ab__text :global(.rd__l--swap) {
-    display: inline-grid;
-    width: var(--wa, auto);
-    transition: width 0.4s var(--ease-out);
-  }
-  .ab__text :global(.rd__l--swap > :not(.rd__ink)) {
-    grid-area: 1 / 1;
-    justify-self: start;
-  }
-  .ab__text :global(.rd__b) {
-    transform: rotateX(-90deg);
-    opacity: 0;
-    transition:
-      transform 0.4s var(--ease-out),
-      opacity 0.4s var(--ease-out);
-  }
-  .ab__text :global(.rd.is-turned .rd__l--swap) {
-    width: var(--wb, auto);
-  }
-  .ab__text :global(.rd.is-turned .rd__l--swap .rd__a) {
-    transform: rotateX(90deg);
-    opacity: 0;
-    transition-delay: 0s;
-  }
-  .ab__text :global(.rd.is-turned .rd__b) {
-    transform: none;
-    opacity: 1;
-  }
-  /* spaces added by the reveal, animated from zero width */
-  .ab__text :global(.rd__gap) {
-    display: inline-block;
-    width: 0;
-    transition: width 0.4s var(--ease-out);
-  }
-  .ab__text :global(.rd.is-turned .rd__gap) {
-    width: 0.26em;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ab__text :global(.rd *) {
-      transition: none !important;
-    }
   }
   /* parentheticals in a lighter colour, as in .prose (src/styles/prose.css) */
   .ab__text :global([data-parenthetical]) {
