@@ -44,7 +44,8 @@ async function pages(dir, rel = '') {
     const id = rel ? `${rel}/${e.name}` : e.name
     const sub = path.join(dir, e.name)
     const html = await fs.readFile(path.join(sub, 'index.html'), 'utf8').catch(() => '')
-    if (html.includes('class="ax"')) out.push(id) // a piece, not a list or a redirect
+    // a piece, not a list or a redirect; and not a short one, whose page offers no PDFs
+    if (html.includes('class="ax"') && !html.includes('ah--short')) out.push(id)
     out.push(...(await pages(sub, id)))
   }
   return out
@@ -92,6 +93,21 @@ const base = `http://127.0.0.1:${server.address().port}`
 
 // ---------- print ----------
 
+// whether the last page holds nothing but the source line (its text as printed, given)
+// and the page number; compared without spaces or case, which the PDF's letter-spacing mangles
+let pdfjs
+const squash = (s) => s.replace(/\s+/g, '').toLowerCase()
+async function lonelyLastPage(bytes, src) {
+  pdfjs ??= await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), verbosity: 0 })
+  const doc = await task.promise
+  const last = doc.numPages > 1 && (await (await doc.getPage(doc.numPages)).getTextContent())
+  await task.destroy()
+  if (!last || !src) return false
+  const text = squash(last.items.map((i) => i.str).join(''))
+  return text.includes(squash(src)) && /^\d*$/.test(text.replace(squash(src), ''))
+}
+
 const browser = await chromium.launch()
 const page = await browser.newPage()
 await fs.mkdir(OUT, { recursive: true })
@@ -116,7 +132,30 @@ for (const id of ids) {
     await page.waitForLoadState('networkidle')
     const file = path.join(OUT, `${id}${suffix}.pdf`)
     await fs.mkdir(path.dirname(file), { recursive: true })
-    await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true })
+    const print = () => page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true })
+    let pdf = await print()
+    // the source line (.ax__src) alone on a last page: start the last note on that page too,
+    // or the whole notes, heading and all, when there is only one, or with no notes the last
+    // paragraph. CSS can't ask it: Chromium ignores break-before: avoid on the line here
+    // the line as it prints: a redacted name is a bar, with no text
+    const src = await page.evaluate(() => {
+      const line = document.querySelector('.ax__src')?.cloneNode(true)
+      line?.querySelectorAll('.redacted').forEach((r) => r.remove())
+      return line?.textContent ?? ''
+    })
+    if (await lonelyLastPage(pdf, src)) {
+      await page.evaluate(() => {
+        const text = document.querySelector('.ax__text')
+        const notes = text.querySelectorAll(':scope > section.footnotes li')
+        const last =
+          notes.length > 1 ? notes[notes.length - 1]
+          : notes.length === 1 ? text.querySelector(':scope > section.footnotes')
+          : [...text.querySelectorAll(':scope > p:not(.ax__src)')].at(-1)
+        if (last) last.style.breakBefore = 'page'
+      })
+      pdf = await print()
+    }
+    await fs.writeFile(file, pdf)
     console.log(path.relative(ROOT, file))
   }
 }
