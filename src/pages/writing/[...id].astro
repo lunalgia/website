@@ -14,15 +14,7 @@ import { WRITING_KINDS } from '@/content.config'
 import { SITE } from '@/consts'
 import { emphasize, getPosts, plain, roman, titleOf, wordCount } from '@/lib/utils'
 
-/**
- * A piece can be its own little website: give it a page of its own at
- * src/pages/writing/<id>/index.astro and this route leaves it alone. That page
- * owns the whole document (no Base, no site CSS) and pulls the text from the
- * collection, so the piece still lives in Markdown and stays in the lists.
- */
 export async function getStaticPaths() {
-  // getStaticPaths runs in its own scope, so this lives in here
-  const ownsPage = (id: string) => existsSync(path.join(process.cwd(), 'src/pages/writing', id, 'index.astro'))
   const posts = await getPosts()
   const unlisted = (await getPosts({ unlisted: true })).filter((p) => p.data.unlisted)
   return [
@@ -32,7 +24,7 @@ export async function getStaticPaths() {
     })),
     // unlisted pieces get no newer/older links and aren't linked from others
     ...unlisted.map((post) => ({ params: { id: post.id }, props: { post, newer: undefined, older: undefined } })),
-  ].filter(({ params }) => !ownsPage(params.id))
+  ]
 }
 
 const { post, newer, older } = Astro.props
