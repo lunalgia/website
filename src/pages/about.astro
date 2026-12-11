@@ -1,13 +1,18 @@
 ---
 /**
- * About: the text from src/data/about.md in two columns, then the credits from
+ * About: the text from src/data/about.md in two columns, then what I'm up to now from
+ * src/data/now.md (its `updated` date is set by hand), then the credits from
  * src/data/credits.ts. The CV is a link in the header and
  * in the text (which gets the usual PDF preview card on hover).
  */
 import Base from '@/layouts/Base.astro'
 import Flip from '@/components/Flip.astro'
 import { frontmatter as about, Content as About } from '@/data/about.md'
+import { frontmatter as now, Content as Now } from '@/data/now.md'
 import { credits } from '@/data/credits'
+
+const nowUpdated = new Date(now.updated)
+const nowDate = nowUpdated.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 // entries still waiting for a source stay out of the page
 const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.todo) })).filter((g) => g.entries.length)
@@ -17,6 +22,7 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
   <header class="abh">
     <h1 class="abh__t" aria-label="About"><Flip word="About" to="Lilian" /></h1>
     <nav class="abh__nav" aria-label="links">
+      <a href="#now">(now)</a>
       <a href="#credits">(credits)</a>
       <a href="/files/cv.pdf" target="_blank" rel="noopener">(cv ↗)</a>
     </nav>
@@ -26,6 +32,16 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
   <section class="ab" aria-label="about">
     <div class="ab__text">
       <About />
+    </div>
+  </section>
+
+  <section class="now" id="now" aria-labelledby="now-h">
+    <header class="cr__top">
+      <h2 id="now-h">NOW</h2>
+      <span>LAST UPDATED <time datetime={nowUpdated.toISOString().slice(0, 10)}>{nowDate.toUpperCase()}</time></span>
+    </header>
+    <div class="now__text">
+      <Now />
     </div>
   </section>
 
@@ -312,6 +328,36 @@ const groups = credits.map((g) => ({ ...g, entries: g.entries.filter((e) => !e.t
     color: color-mix(in oklab, var(--ink) 60%, var(--bg));
   }
   .ab__text :global(a) {
+    color: var(--ultramarine);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+
+  /* now: the credits' top bar, then the text in one column */
+  .now,
+  .cr {
+    /* clear the fixed site nav when jumped to from the header links */
+    scroll-margin-top: 5rem;
+  }
+  .now {
+    padding: 0 4vw 7rem;
+    color: var(--ultramarine);
+  }
+  .now__text {
+    max-width: 44rem;
+    padding-top: 2rem;
+    font: 1.3rem/1.6 var(--font-body);
+    color: var(--ink);
+    hyphens: auto;
+  }
+  .now__text :global(p) {
+    margin: 0 0 1em;
+    text-wrap: pretty;
+  }
+  .now__text :global([data-parenthetical]) {
+    color: color-mix(in oklab, var(--ink) 60%, var(--bg));
+  }
+  .now__text :global(a) {
     color: var(--ultramarine);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.16em;
