@@ -662,3 +662,53 @@
     display: none;
   }
 }
+
+/* ---------- tags: one look across the site ----------
+   Small DIN caps on a soft wash of ink, square like everything else here.
+   DINdong's capitals rise above its own ascent, so an even box sets them high:
+   the top padding takes 0.23em more than the bottom to centre the caps, and the
+   right gives back the letter-spacing left after the last letter.
+   .tag--strong is the filled version (all-time favourites); a <button class="tag">
+   (the bookmarks filters) darkens on hover and fills when on. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  --tag-y: 0.24em;
+  --tag-x: 0.8em;
+  --tag-track: 0.14em;
+  display: inline-block;
+  padding: calc(var(--tag-y) + 0.23em) calc(var(--tag-x) - var(--tag-track)) var(--tag-y) var(--tag-x);
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ultramarine) 9%, transparent);
+  color: var(--ultramarine);
+  font: normal 400 0.6rem/1 var(--font-din);
+  letter-spacing: var(--tag-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tag--strong {
+  background: #3a3d9c; /* between ultramarine and lavender, as in the terminal blocks */
+  color: var(--mist);
+}
+button.tag {
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+button.tag:hover {
+  background: color-mix(in srgb, var(--ultramarine) 17%, transparent);
+}
+button.tag.is-on {
+  background: var(--ultramarine);
+  color: var(--lavender);
+}
+.tag small {
+  margin-left: 0.35em;
+  font-size: 0.85em;
+  opacity: 0.6;
+}

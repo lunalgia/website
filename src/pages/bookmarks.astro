@@ -78,10 +78,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
     <div class="ar__bar">
     <div class="ar__filters" role="group" aria-label="filter by subject">
-      <button type="button" class="chip is-on" data-tag="">all <small>{articles.length}</small></button>
+      <button type="button" class="chip tag is-on" data-tag="">all <small>{articles.length}</small></button>
       {
         tagCounts.map(([t, n]) => (
-          <button type="button" class="chip" data-tag={t} aria-pressed="false">
+          <button type="button" class="chip tag" data-tag={t} aria-pressed="false">
             {t} <small>{n}</small>
           </button>
         ))
@@ -435,38 +435,16 @@ const pad = (n: number) => String(n).padStart(2, '0')
     flex: 1;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
   }
-  .chip,
   .ar__tag,
   .ar__reset {
     all: unset;
     cursor: pointer;
   }
+  /* the filters are the shared tag (global.css), a little larger */
   .chip {
-    font: 0.68rem var(--font-din);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    padding: 0.45rem 0.75rem;
-    border: 1px solid rgb(2 8 135 / 0.45);
-    border-radius: 2rem;
-    transition:
-      background 0.25s,
-      color 0.25s,
-      border-color 0.25s;
-  }
-  .chip small {
-    font-size: 0.85em;
-    opacity: 0.6;
-    margin-left: 0.25em;
-  }
-  .chip:hover {
-    border-color: var(--ultramarine);
-  }
-  .chip.is-on {
-    background: var(--ultramarine);
-    border-color: var(--ultramarine);
-    color: var(--lavender);
+    font-size: 0.66rem;
   }
   .ar__search {
     margin-left: auto;

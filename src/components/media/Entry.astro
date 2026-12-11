@@ -54,7 +54,7 @@ let k = 0
     {cat && <p class="en__cat">{cat}</p>}
     <p class="en__score">
       <Score rating={it.rating} />
-      {it.favourite && <span class="en__tag">ALL-TIME FAVOURITE</span>}
+      {it.favourite && <span class="tag tag--strong">ALL-TIME FAVOURITE</span>}
     </p>
     {
       it.facts.length > 0 && (
@@ -70,9 +70,9 @@ let k = 0
     }
     {
       it.genres.length > 0 && (
-        <p class="en__tags">
+        <p class="en__tags tags">
           {it.genres.map((t) => (
-            <span>{t}</span>
+            <span class="tag">{t}</span>
           ))}
         </p>
       )
@@ -165,14 +165,6 @@ let k = 0
     gap: 0.6rem 0.9rem;
     margin: 0;
   }
-  /* a blue between ultramarine and lavender, as in the terminal blocks */
-  .en__tag {
-    padding: 0.4rem 0.6rem;
-    background: #3a3d9c;
-    color: var(--mist);
-    font: 400 0.58rem/1 var(--font-din);
-    letter-spacing: 0.16em;
-  }
   .en__facts {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
@@ -194,17 +186,7 @@ let k = 0
     color: var(--ink);
   }
   .en__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
     margin: 1.4rem 0 0;
-  }
-  .en__tags span {
-    font: 0.62rem var(--font-din);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgb(2 8 135 / 0.4);
   }
   .en__links {
     display: flex;

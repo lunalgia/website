@@ -99,7 +99,7 @@ const letters = (s: string) => {
             <div class="bk__part" data-i={i} data-state={state(i)}>
               <div class="bk__ln bk__row" style="--k:3">
                 {b.rating != null ? <Score rating={b.rating} /> : <span class="bk__none">Not scored</span>}
-                {b.favourite && <span class="bk__tag">ALL-TIME FAVOURITE</span>}
+                {b.favourite && <span class="tag tag--strong">ALL-TIME FAVOURITE</span>}
               </div>
             </div>
           ))
@@ -126,7 +126,7 @@ const letters = (s: string) => {
           items.map((b, i) => (
             <div class="bk__part" data-i={i} data-state={state(i)}>
               <div class="bk__ln bk__row" style="--k:5">
-                {b.genres.map((g) => <span>{g}</span>)}
+                {b.genres.map((g) => <span class="tag">{g}</span>)}
               </div>
             </div>
           ))
@@ -520,14 +520,6 @@ const letters = (s: string) => {
     align-items: center;
     gap: 0.6rem 0.9rem;
   }
-  /* a blue between ultramarine and lavender, as in the terminal blocks */
-  .bk__tag {
-    padding: 0.4rem 0.6rem;
-    background: #3a3d9c;
-    color: var(--mist);
-    font: 400 0.58rem/1 var(--font-din);
-    letter-spacing: 0.16em;
-  }
   .bk__none {
     font: 400 0.62rem/1.4 var(--font-din);
     letter-spacing: 0.16em;
@@ -557,14 +549,7 @@ const letters = (s: string) => {
     margin: 1.2rem 0 0;
   }
   .bk__tags .bk__row {
-    gap: 0.4rem;
-  }
-  .bk__tags span {
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgb(2 8 135 / 0.4);
-    font: 0.62rem var(--font-din);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    gap: 0.35rem;
   }
   .bk__links {
     margin: 1.5rem 0 0;

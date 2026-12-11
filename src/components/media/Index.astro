@@ -55,7 +55,7 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
               })}
               <span class="ix__right">
                 <b>{it.rating ?? '—'}</b>
-                {it.favourite ? <i class="ix__tag">ALL-TIME</i> : selected?.has(it.id) && <i class="ix__tag ix__tag--sel">SELECTED</i>}
+                {it.favourite ? <i class="ix__tag tag tag--strong">ALL-TIME</i> : selected?.has(it.id) && <i class="ix__tag tag">SELECTED</i>}
               </span>
               <span class="ix__pm" aria-hidden="true" />
             </button>
@@ -281,22 +281,10 @@ const sorted = [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (b.rat
   .ix__right b {
     font: italic 400 1.7rem/1 var(--font-display);
   }
-  /* small filled tag (like A24's "now playing") */
-  /* a blue between ultramarine and lavender, as in the terminal blocks */
+  /* the shared tag (global.css), smaller in the list; selected is a step down
+     from all-time: a wash, not filled */
   .ix__tag {
-    padding: 0.3rem 0.45rem;
-    background: #3a3d9c;
-    color: var(--mist);
-    font: normal 400 0.5rem/1 var(--font-din);
-    letter-spacing: 0.16em;
-    white-space: nowrap;
-  }
-  /* selected is a step down from all-time: outlined, not filled */
-  .ix__tag--sel {
-    padding: calc(0.3rem - 1px) calc(0.45rem - 1px);
-    background: none;
-    border: 1px solid rgb(2 8 135 / 0.45);
-    color: var(--ultramarine);
+    font-size: 0.5rem;
   }
   /* details expand by animating height from 0 */
   .ix__open {

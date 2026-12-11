@@ -71,9 +71,9 @@ const when = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: '
               </div>
             )}
             {w.data.tags.length > 0 && (
-              <p class="pj__tags">
+              <p class="pj__tags tags">
                 {w.data.tags.map((t) => (
-                  <span>{t}</span>
+                  <span class="tag">{t}</span>
                 ))}
               </p>
             )}
@@ -236,17 +236,7 @@ const when = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: '
     color: #11135a;
   }
   .pj__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
     margin-top: 1.4rem;
-  }
-  .pj__tags span {
-    font: 0.62rem var(--font-din);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgb(2 8 135 / 0.4);
   }
   .pj__links {
     display: flex;
