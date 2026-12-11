@@ -845,6 +845,15 @@
     "h": 305,
     "taken": "2026-11-14"
   },
+  "/uni/Math/Year 1/Sem 1/Algebra 1/companion.pdf": {
+    "kind": "pdf",
+    "title": "Linear Algebra in Depth",
+    "pages": 532,
+    "image": "/previews/a73060f3ce4b.webp",
+    "w": 640,
+    "h": 792,
+    "taken": "2026-12-11"
+  },
   "/uni/Math/Year 1/Sem 1/Algebra 1/Handouts/foundational language practice.pdf": {
     "kind": "pdf",
     "title": "Foundational mathematical language: some exercises",
@@ -943,6 +952,15 @@
     "w": 640,
     "h": 828,
     "taken": "2026-11-14"
+  },
+  "/uni/Math/Year 1/Sem 1/Algebra 1/linalg.pdf": {
+    "kind": "pdf",
+    "title": "Linear Algebra",
+    "pages": 25,
+    "image": "/previews/c9bb6d41a2be.webp",
+    "w": 640,
+    "h": 792,
+    "taken": "2026-12-11"
   },
   "/uni/Math/Year 1/Sem 1/Algebra 1/Quizzes/Quiz 0 (practice).pdf": {
     "kind": "pdf",
@@ -1258,6 +1276,15 @@
     "w": 640,
     "h": 753,
     "taken": "2026-11-07"
+  },
+  "/uni/Math/Year 1/Sem 1/Analysis 1/group-project.pdf": {
+    "kind": "pdf",
+    "title": "Power Series and the Trigonometric Functions",
+    "pages": 22,
+    "image": "/previews/e4f255c4d40c.webp",
+    "w": 640,
+    "h": 792,
+    "taken": "2026-12-11"
   },
   "/uni/Math/Year 1/Sem 1/Analysis 1/Quizzes/Quiz 1.pdf": {
     "kind": "pdf",
