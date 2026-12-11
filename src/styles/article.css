@@ -238,14 +238,14 @@
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
   }
-  /* the end of the text: a printers' flower from IM Fell Flowers 2 (the glyph G), exported
-     to public/ornaments/fell-flowers-2-G.svg and used as a mask so it takes the ink */
+  /* the end of the text: a leafy vine, Vectorian ornament nº 87 from the pgfornament package
+     (public/ornaments/vectorian-87.svg, exported with dvisvgm), as a mask so it takes the ink */
   .ax__text > .ax__end {
-    width: 5rem;
-    aspect-ratio: 78.3 / 24.9;
+    width: min(16rem, 80%);
+    aspect-ratio: 197.3 / 24.9;
     margin: 3.5rem auto 3rem;
-    background: rgb(17 19 90 / 0.6);
-    mask: url('/ornaments/fell-flowers-2-G.svg') center / contain no-repeat;
+    background: rgb(17 19 90 / 0.5);
+    mask: url('/ornaments/vectorian-87.svg') center / contain no-repeat;
   }
   .ax__text a {
     color: var(--ultramarine);
@@ -256,7 +256,7 @@
     font-weight: 600;
   }
 
-  /* parts: a divider (a leafy vine), then the heading in
+  /* parts: a divider (a swash between hairlines), then the heading in
      Instrument italic, laid across its number written large and pale in Louise */
   .ax__text > h2:not(#footnote-label) {
     counter-increment: part;
@@ -283,18 +283,29 @@
     white-space: nowrap;
     pointer-events: none;
   }
-  /* the divider over each part: Vectorian ornament nº 87 from the pgfornament package
-     (public/ornaments/vectorian-87.svg, exported with dvisvgm), as a mask so it takes the ink */
+  /* the divider over each part: hairlines from the edges of the column, and between them the
+     double swash of the print links, adforn's nº 49 (public/ornaments/adforn-49.svg), as a mask
+     so it takes the ink. The hairlines are the heading's own background, with a gap for the swash */
+  .ax__text > h2:not(#footnote-label) {
+    --orn-w: 3.4rem;
+    background: linear-gradient(
+        90deg,
+        rgb(2 8 135 / 0.35) calc(50% - var(--orn-w) / 2 - 1.1rem),
+        transparent 0 calc(50% + var(--orn-w) / 2 + 1.1rem),
+        rgb(2 8 135 / 0.35) 0
+      )
+      0 1.4rem / 100% 1px no-repeat;
+  }
   .ax__text > h2:not(#footnote-label)::after {
     content: '';
     position: absolute;
-    top: -2.6rem;
+    top: 1.4rem;
     left: 50%;
-    width: min(21rem, 90%);
-    aspect-ratio: 197.3 / 24.9;
-    translate: -50% 0;
-    background: rgb(17 19 90 / 0.5);
-    mask: url('/ornaments/vectorian-87.svg') center / contain no-repeat;
+    width: var(--orn-w);
+    aspect-ratio: 83.83 / 22.28;
+    translate: -50% -50%;
+    background: rgb(17 19 90 / 0.55);
+    mask: url('/ornaments/adforn-49.svg') center / contain no-repeat;
   }
   .ax__text > h3 {
     margin: 2.6rem 0 0.9rem;
@@ -1048,6 +1059,7 @@
     margin: 10mm 0 5mm;
     padding-top: 3mm;
     font-size: 21pt;
+    background: none;
   }
   .ax__text > h2:not(#footnote-label)::before,
   .ax__text > h2:not(#footnote-label)::after {
