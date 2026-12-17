@@ -24,7 +24,7 @@ export const credits: CreditGroup[] = [
     heading: 'pictures',
     entries: [
       { what: 'Water Lilies', by: 'Claude Monet', license: 'public domain', href: 'https://commons.wikimedia.org/wiki/File:Monet_w1687.jpg', note: 'The footer and the link preview image.' },
-      { what: 'The Cobweb Dance', by: 'Charles Courtney Curran, 1908', license: 'public domain', note: 'Dithered, behind “Hello, I go by Lilian”.' },
+      { what: 'The Houses of Parliament, Sunset', by: 'Claude Monet, 1903', license: 'public domain', href: 'https://commons.wikimedia.org/wiki/File:Claude_Monet_-_The_Houses_of_Parliament,_Sunset.jpg', note: 'Recoloured and cut into strips, above the name on the home page.' },
       { what: 'The lily', note: 'Dithered from an old print, found in an online library.' },
       { what: 'The moon', by: 'NASA/GSFC/Arizona State University', license: 'public domain', href: 'https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg', note: 'The scrollbar.' },
       { what: 'The film discs', by: 'TMDB', href: 'https://www.themoviedb.org', note: 'Textless posters and stills, found through the TMDB API. This product uses the TMDB API but is not endorsed or certified by TMDB.' },

@@ -1,143 +1,237 @@
 ---
 /**
- * Home section 3: "Hello, I go by Lilian" over a dithered painting. A second
- * copy of the text, clipped to the picture, is white, so the colour split is
- * exact at any size and during the animation.
+ * Home section 3: Monet's The Houses of Parliament, Sunset (1903), recoloured
+ * in the site's inks and cut into five offset strips, with only the name and
+ * the painting's credit set under it. (It replaced "Hello, I go by Lilian".)
  *
- * Animation: each letter fades and rises in, staggered by 28 ms. Both copies
- * use the same delays so they stay in sync.
+ * The recoloured picture (src/assets/home/parliament.jpg) is made by a
+ * duotone script, not CSS filters, so every browser shows the same thing.
+ *
+ * Layout: board units, like the other boards: 1920×1080 on wide screens,
+ * 1000×1250 on tall ones. Each strip is a window onto its own fifth of the
+ * picture (which is --D units wide), nudged up or down by --off.
+ *
+ * Animation (GSAP), played once when a third of the board is in view and the
+ * picture has decoded: the strips open from the middle one outwards,
+ * alternately upwards and downwards, each picture settling from slightly
+ * larger; then the name rises out of a mask letter by letter and the credit
+ * unrolls from the centre. While the board is on screen the strips drift
+ * against the scroll at different rates. Without JS everything simply shows;
+ * with reduced motion nothing moves at all.
  */
 import { Image } from 'astro:assets'
-import cobweb from '@/assets/home/cobweb.png'
+import parliament from '@/assets/home/parliament.jpg'
 
-const line = 'Hello, I go by Lilian'
-const letters = [...line]
+const name = 'lilian'
+const credit = 'Claude Monet, The Houses of Parliament, Sunset, 1903'
+const widths = [800, 1200, 1600, 1920]
+const sizes = '(min-aspect-ratio: 4/3) 52vw, 84vw'
+// how far each strip drifts with the scroll, in board units
+const drift = [-34, 18, -12, 30, -22]
 ---
 
-<section id="hello" class="hello board" aria-label={line}>
-  <p class="hello__line hello__line--ink" aria-hidden="true">{letters.map((c, i) => <span style={`--i:${i}`}>{c}</span>)}</p>
-  <div class="hello__frame">
-    <div class="hello__pic">
-      <Image src={cobweb} alt="" width={520} densities={[1, 2]} loading="lazy" />
-    </div>
-    <p class="hello__line hello__line--light" aria-hidden="true">{letters.map((c, i) => <span style={`--i:${i}`}>{c}</span>)}</p>
-  </div>
-  <h2 class="visually-hidden">{line}</h2>
+<section id="hello" class="hp board" aria-labelledby="hp-name">
+  {
+    drift.map((d, i) => (
+      <div class="hp__strip" style={`--i:${i}`} data-drift={d}>
+        <Image class="hp__img" src={parliament} alt="" widths={widths} sizes={sizes} loading="lazy" />
+      </div>
+    ))
+  }
+  <h2 id="hp-name" class="hp__name" aria-label={name}>
+    <span class="hp__mask" aria-hidden="true">{[...name].map((c) => <span class="hp__l">{c}</span>)}</span>
+  </h2>
+  <p class="hp__credit">{credit}</p>
 </section>
 
 <script>
-  /**
-   * Arm the reveal when JS runs (so nothing is hidden without it), play it once
-   * when a third of the board is in view. Reduced motion: no reveal at all.
-   */
+  import { gsap } from 'gsap'
+
+  const SHUT = 'inset(0% 0% 0% 0%)'
+
+  /** the entrance, built paused (fromTo sets the first frame at once) */
+  const entrance = (root: HTMLElement) => {
+    const strips = [...root.querySelectorAll<HTMLElement>('.hp__strip')]
+    const imgs = strips.map((s) => s.querySelector<HTMLElement>('.hp__img')!)
+    const letters = [...root.querySelectorAll<HTMLElement>('.hp__l')]
+    const credit = root.querySelector<HTMLElement>('.hp__credit')!
+    const tl = gsap.timeline({ paused: true })
+    // the strips, from the middle one outwards; even ones open upwards
+    ;[2, 1, 3, 0, 4].forEach((i, k) => {
+      const up = i % 2 === 0
+      tl.fromTo(strips[i], { clipPath: up ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' }, { clipPath: SHUT, duration: 1.5, ease: 'power3.inOut' }, k * 0.12)
+      tl.fromTo(imgs[i], { yPercent: up ? 14 : -14, scale: 1.1 }, { yPercent: 0, scale: 1, duration: 2.4, ease: 'expo.out' }, k * 0.12)
+    })
+    // the name rises out of its mask, then the credit unrolls from the centre
+    tl.fromTo(letters, { yPercent: 118 }, { yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.06 }, 1.3)
+    tl.fromTo(credit, { clipPath: 'inset(-20% 50% -20% 50%)', opacity: 0 }, { clipPath: 'inset(-20% 0% -20% 0%)', opacity: 1, duration: 1.3, ease: 'power3.inOut' }, 1.75)
+    return tl
+  }
+
+  /** the strips drift against the scroll while the board is on screen; returns a stop function */
+  const parallax = (root: HTMLElement) => {
+    const els = [...root.querySelectorAll<HTMLElement>('[data-drift]')]
+    let on = false
+    let raf = 0
+    const tick = () => {
+      const r = root.getBoundingClientRect()
+      const u = r.width / (parseFloat(getComputedStyle(root).getPropertyValue('--bw')) || 1920)
+      // -1 when the board's centre is at the bottom of the screen, 1 at the top
+      const t = Math.max(-1, Math.min(1, (innerHeight / 2 - (r.top + r.height / 2)) / (innerHeight / 2 + r.height / 2)))
+      for (const el of els) el.style.translate = `0 ${(t * parseFloat(el.dataset.drift!) * u).toFixed(2)}px`
+      if (on) raf = requestAnimationFrame(tick)
+    }
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting
+      cancelAnimationFrame(raf)
+      if (on) raf = requestAnimationFrame(tick)
+    })
+    io.observe(root)
+    return () => {
+      on = false
+      cancelAnimationFrame(raf)
+      io.disconnect()
+    }
+  }
+
+  /** resolves once the picture has decoded (or after 3 s) */
+  const decoded = (root: HTMLElement) =>
+    Promise.race([
+      Promise.all([...root.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))),
+      new Promise((r) => setTimeout(r, 3000)),
+    ])
+
   const init = () => {
-    const root = document.querySelector<HTMLElement>('.hello')
+    const root = document.querySelector<HTMLElement>('.hp')
     if (!root || root.dataset.ready) return
     root.dataset.ready = '1'
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    root.classList.add('is-armed')
+    // lazy pictures only start loading near the viewport: ask early, so the
+    // picture is usually ready by the time the board is in view
+    root.querySelectorAll('img').forEach((img) => (img.loading = 'eager'))
+
+    const tl = entrance(root)
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
-        root.classList.add('is-in')
         io.disconnect()
+        decoded(root).then(() => tl.play())
       },
-      { threshold: 0.35 },
+      { threshold: 0.33 },
     )
     io.observe(root)
-    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true })
+    const stop = parallax(root)
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect()
+        stop()
+        tl.kill()
+      },
+      { once: true },
+    )
   }
-
   document.addEventListener('astro:page-load', init)
 </script>
 
 <style>
-  .hello {
-    /* phones: a 1000-unit board; wide screens: the 1920 board */
+  /* ---------- the board ---------- */
+  .hp {
     --bw: 1000;
-    /* the board's picture and line at 85% of the drawing, about the picture's centre */
-    --img-x: 240.75;
-    --img-y: 138.4;
-    --img-w: 518.5;
-    --img-h: 775.2;
-    --fs: 88.4;
-    --line-y: 554.9;
+    --bh: 1250;
     --u: calc(100cqi / var(--bw));
-    aspect-ratio: 1000 / 1060;
+    aspect-ratio: var(--bw) / var(--bh);
+    overflow: hidden;
+    /* the picture: --D units wide (1920 × 1696, so 0.8833 D tall), its strips
+       starting at --sx, --sy and --sh tall */
+    --D: 840;
+    --sx: 80;
+    --sy: 170;
+    --sh: 680;
+    /* the name's baseline (centred on it), its size, and the credit's */
+    --nx: 500;
+    --ny: 1010;
+    --nfs: 120;
+    --cfs: 30;
+    --gap: 64;
   }
   @media (min-aspect-ratio: 4/3) {
-    .hello {
+    .hp {
       --bw: 1920;
-      --img-x: 701.6;
-      --img-y: 164.18;
-      --img-w: 516.8;
-      --img-h: 771.8;
-      --fs: 124.5;
-      --line-y: 576.73;
-      aspect-ratio: 16 / 9;
+      --bh: 1080;
+      --D: 1000;
+      --sx: 470;
+      --sy: 150;
+      --nx: 960;
+      --ny: 960;
+      --nfs: 88;
+      --cfs: 24;
+      --gap: 58;
     }
   }
 
-  .hello__frame {
+  /* ---------- the strips ---------- */
+  .hp__strip {
     position: absolute;
-    left: calc(var(--img-x) * var(--u));
-    top: calc(var(--img-y) * var(--u));
-    width: calc(var(--img-w) * var(--u));
-    height: calc(var(--img-h) * var(--u));
+    left: calc((var(--sx) + var(--i) * var(--D) / 5) * var(--u));
+    top: calc((var(--sy) + var(--off, 0)) * var(--u));
+    width: calc(var(--D) * 0.18 * var(--u));
+    height: calc(var(--sh) * var(--u));
     overflow: hidden;
+    will-change: translate;
   }
-  .hello__pic,
-  .hello__pic :global(img) {
-    width: 100%;
-    height: 100%;
+  .hp__strip:nth-of-type(2) {
+    --off: 30;
   }
-  .hello__pic :global(img) {
-    object-fit: cover;
-    image-rendering: pixelated;
+  .hp__strip:nth-of-type(3) {
+    --off: -20;
+  }
+  .hp__strip:nth-of-type(4) {
+    --off: 40;
+  }
+  .hp__strip:nth-of-type(5) {
+    --off: 10;
+  }
+  /* the whole picture, shifted so this strip shows its own fifth */
+  .hp__strip :global(.hp__img) {
+    position: absolute;
+    display: block;
+    width: calc(var(--D) * var(--u));
+    max-width: none;
+    height: auto;
+    left: calc(var(--i) * var(--D) / -5 * var(--u));
+    top: calc((var(--sh) - var(--D) * 0.8833) / 2 * var(--u));
   }
 
-  .hello__line {
+  /* ---------- the name and the credit ---------- */
+  .hp__name,
+  .hp__credit {
     position: absolute;
     margin: 0;
     white-space: nowrap;
-    /* Instrument Serif italic, set 25% larger so the line spans the board */
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: calc(var(--fs) * var(--u) * 1.25);
     line-height: 1;
-    /* place the baseline on --line-y (Instrument's sits 0.84em below the top of its line box) */
-    top: calc(var(--line-y) * var(--u) - 0.9085em);
-    /* each copy spans the whole board and centres the text in it, so the line
-       sits in the middle (as the picture does) whatever its rendered width */
-    width: calc(var(--bw) * var(--u));
-    text-align: center;
-    pointer-events: none;
-  }
-  .hello__line--ink {
-    left: 0;
+    translate: -50% 0;
     color: var(--ultramarine);
   }
-  /* the reveal: armed by JS only, so nothing is hidden without it. Letters are
-     inline blocks so they can move; spaces keep their width. */
-  .hello__line span {
+  .hp__name {
+    left: calc(var(--nx) * var(--u));
+    top: calc(var(--ny) * var(--u) - 0.84em);
+    font: italic 400 calc(var(--nfs) * var(--u)) / 1 var(--font-display);
+  }
+  /* the letters rise out of this; padded so italics and descenders aren't cut */
+  .hp__mask {
     display: inline-block;
-    white-space: pre;
+    overflow: hidden;
+    padding: 0 0.14em 0.16em;
+    margin: 0 -0.14em -0.16em;
+    vertical-align: top;
   }
-  .hello.is-armed .hello__line span {
-    opacity: 0;
-    transform: translateY(0.05em);
+  .hp__l {
+    display: inline-block;
   }
-  .hello.is-in .hello__line span {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.9s var(--ease-out),
-      transform 0.9s var(--ease-out);
-    transition-delay: calc(0.3s + var(--i) * 28ms);
-  }
-  .hello__line--light {
-    left: calc(var(--img-x) * var(--u) * -1);
-    top: calc((var(--line-y) - var(--img-y)) * var(--u) - 0.9085em);
-    color: #fff;
+  .hp__credit {
+    left: calc(var(--nx) * var(--u));
+    top: calc((var(--ny) + var(--gap)) * var(--u) - 0.8em);
+    font: italic 400 calc(var(--cfs) * var(--u)) / 1 var(--font-body);
   }
 </style>
