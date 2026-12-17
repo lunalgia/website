@@ -13,7 +13,7 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
         <path d="M50 0H100V100H0V0Z" pathLength="1000" vector-effect="non-scaling-stroke" />
     </svg>
     <p id="letter-label" class="letter__label">
-        {label}
+        <span class="letter__say">{label}</span>
     </p>
     <div class="letter__body">
         <p>
@@ -46,14 +46,14 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
         </p>
     </div>
     <p class="letter__label letter__label--flip" aria-hidden="true">
-        {label}
+        <span class="letter__say">{label}</span>
     </p>
 </section>
 
 <script>
     /**
-     * Animation: the inner frame draws out from the centre, then the labels and the
-     * lines fade up in turn. Only transform and opacity are animated, so it runs on
+     * Animation: the inner frame draws out from the centre, then the labels' words
+     * and the lines fade up in turn. Only transform and opacity are animated, so it runs on
      * the compositor (the old SplitText + clip-path version stuttered). Lines are the
      * hand-set .ln spans on wide screens and the paragraphs on narrow ones. Armed by
      * JS only; without it, or with reduced motion, everything is shown statically.
@@ -146,8 +146,15 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
     .letter.is-armed .letter__frame path {
         stroke-dasharray: 0 var(--L) 0 0;
     }
-    .letter.is-armed .letter__label {
+    /* only the words fade: the label's background stays, because it is what
+       hides the outline where it starts, behind the top label (and where its
+       two ends meet, behind the bottom one) */
+    .letter__say {
+        display: inline-block;
+    }
+    .letter.is-armed .letter__say {
         opacity: 0;
+        transform: translateY(0.6em);
     }
     .letter.by-line .ln,
     .letter.by-para .letter__body p {
@@ -162,9 +169,16 @@ const label = "A FEW WORDS, BEFORE YOU WANDER";
         stroke-dasharray: calc(var(--L) / 2) 0 calc(var(--L) / 2) 0;
         transition: stroke-dasharray 1.6s cubic-bezier(0.65, 0, 0.35, 1);
     }
-    .letter.is-in .letter__label {
+    .letter.is-in .letter__say {
         opacity: 1;
-        transition: opacity 0.8s var(--ease-out) 0.15s;
+        transform: none;
+        transition:
+            opacity 0.8s var(--ease-out) 0.25s,
+            transform 1s var(--ease-out) 0.25s;
+    }
+    /* the bottom label's words come as the two ends of the outline meet under it */
+    .letter.is-in .letter__label--flip .letter__say {
+        transition-delay: 1.1s;
     }
     .letter.is-in.by-line .ln,
     .letter.is-in.by-para .letter__body p {
